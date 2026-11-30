@@ -11,7 +11,8 @@ Nasıl çalışır:
     3. Maske kuş bakışına çevrilir (1.2), şerit pikselleri bulunur (2.3), polinom uydurulur (2.4).
        [V2] Önceki kare kabul edildiyse önce onun polinomu çevresinde aranır; olmazsa kayan pencereye düşülür.
        Akıl sağlığı: şerit genişliği makul değilse (kurulumdaki gerçek genişliğin ±%20'si dışındaysa) ya da
-       [V2] sol–sağ eğrilik tutarsızsa (3.3) o karenin ölçümü reddedilir. Son 8 karenin ortalaması alınır.
+       [V2] sol–sağ eğrilik tutarsızsa (3.3) o karenin ölçümü reddedilir. Son 8 karenin ortalaması alınır
+       ([V2] ya da --temporal kalman ile şerit için Kalman filtresi uygulanır: serit_kalman.py).
     4. Sapma (2.5), eğrilik (3.3) ve viraj sınıfı (3.1) hesaplanır.
     5. Engeller bulunur ve şeritle ilişkilendirilir (5.1 -> 5.3 -> 5.2 -> 5.5).
     6. Şerit alanı Minv ile kareye geri çizilir (1.2), yazılar eklenir.
@@ -34,6 +35,7 @@ Parametreler:
     --smooth, --lane-width-range, --combine, --blur-target, --no-obstacles, --debug
                   Ayar: kararlılık ve maske ayarları, engel kolunu kapatma (varsayılanlar uygun).
                   --lane-width-range verilmezse ölçek dosyasındaki gerçek şerit genişliğinin ±%20'si.
+    --temporal    [V2] Zamansal yumuşatma: ortalama (son --smooth kare) ya da kalman (serit_kalman.py).
 """
 
 import argparse
@@ -50,6 +52,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True  # kod klasörlerinde yalnız kod kalsın (kural 1); moduller'den önce
 import moduller  # noqa: E402
+import serit_kalman  # noqa: E402  [V2] şerit için Kalman filtresi
 
 # =============================================================================
 # AYARLAR
@@ -75,6 +78,10 @@ BLUR_TARGET = "gradient"
 
 # Ortalaması alınacak kare sayısı (doküman: son 5-10 kare).
 SMOOTH_FRAMES = 8
+
+# [V2] Zamansal yumuşatma: "ortalama" (son SMOOTH_FRAMES karenin polinom ortalaması) ya da "kalman"
+# (serit_kalman.py: şeridin 3 satırdaki konumu için sabit hızlı Kalman filtresi).
+TEMPORAL_FILTER = "ortalama"
 
 
 
@@ -150,6 +157,7 @@ class FrameResult:
     curve_direction: str = "yok"   # 3.3: "sag", "sol", "duz", "belirsiz"
     curve_class: str = "yok"       # 3.1: "duz", "hafif", "sert", "belirsiz"
     search: str = ""               # [V2] 2.3: "onceki_polinom" ya da "kayan_pencere"
+    lane_fits: tuple = None        # [V2] çizilen (yumuşatılmış) sol ve sağ polinom; doğrulama betiği okur
     obstacles: tuple = ()          # 5.x: her engel için sözlük (kutu, sınıf, güven, durum, mesafe, risk)
 
     def nearest_in_lane(self):
@@ -175,7 +183,7 @@ class LanePipeline:
                  lane_width_range_m=LANE_WIDTH_RANGE_M, combine_mode=COMBINE_MODE, blur_target=BLUR_TARGET,
                  obstacles=OBSTACLES, model_path=MODEL_PATH, yolo_iou=YOLO_IOU, yolo_device=YOLO_DEVICE,
                  prior_search=USE_PRIOR_SEARCH, curvature_ratio_max=CURVATURE_RATIO_MAX,
-                 track_obstacles=TRACK_OBSTACLES, tracker=TRACKER):
+                 track_obstacles=TRACK_OBSTACLES, tracker=TRACKER, temporal_filter=TEMPORAL_FILTER):
         if combine_mode not in ("or", "and"):
             raise ValueError(f"Birleştirme modu or ya da and olmalı, verilen: {combine_mode}")
         needed = REQUIREMENTS + (OBSTACLE_REQUIREMENTS if obstacles else ())
@@ -215,6 +223,10 @@ class LanePipeline:
         self.prior_search = prior_search
         self.curvature_ratio_max = curvature_ratio_max
         self.prev_fits = None      # [V2] önceki karenin kabul edilen (ham) polinomları
+        if temporal_filter not in ("ortalama", "kalman"):
+            raise ValueError(f"Zamansal yumuşatma ortalama ya da kalman olmalı, verilen: {temporal_filter}")
+        # [V2] Kalman seçildiyse son n karenin ortalaması yerine şerit Kalman filtresi kullanılır.
+        self.kalman = serit_kalman.LaneKalman(height) if temporal_filter == "kalman" else None
         self.debug_views = None
         self.obstacles = obstacles
         if obstacles:
@@ -286,6 +298,8 @@ class LanePipeline:
         self.history.clear()
         self.misses = 0
         self.prev_fits = None
+        if self.kalman is not None:
+            self.kalman.reset()
         if self.obstacles:
             self.approach_tracker.reset()
             self.m["5.1"].reset_tracker(self.model)
@@ -314,10 +328,20 @@ class LanePipeline:
 
         self.debug_views = (mask, lanes)
         lane_fits = None
+        if self.kalman is not None:
+            # [V2] Uzun süre ölçüm yoksa (geçmiş silindiyse) filtre de sıfırlanır; kabul edilen karede
+            # ölçümle düzeltilir, reddedilen karede yalnız tahmin yapılır.
+            if not self.history:
+                self.kalman.reset()
+            filtered = self.kalman.step(fits if reason is None else None)
         if self.history:
-            # Doküman: son karelerin polinomlarının ortalaması titremeyi azaltır.
-            lane_fits = (np.mean([f[0] for f in self.history], axis=0),
-                         np.mean([f[1] for f in self.history], axis=0))
+            if self.kalman is not None:
+                lane_fits = filtered
+            else:
+                # Doküman: son karelerin polinomlarının ortalaması titremeyi azaltır.
+                lane_fits = (np.mean([f[0] for f in self.history], axis=0),
+                             np.mean([f[1] for f in self.history], axis=0))
+            result.lane_fits = lane_fits
             self._measure(*lane_fits, result)                                              # 2.5, 3.3, 3.1
         if self.obstacles:
             frame_dt = (1.0 / float(self.args55.fps)) if dt is None else float(dt)
@@ -711,6 +735,9 @@ def parse_args():
                         help=f"YOLO cihazı: auto (GPU ve CPU ölçülür, hızlı olan), cpu ya da GPU numarası "
                              f"(varsayılan: {YOLO_DEVICE})")
     parser.add_argument("--smooth", type=int, default=SMOOTH_FRAMES, help="Ortalaması alınacak kare sayısı")
+    parser.add_argument("--temporal", choices=("ortalama", "kalman"), default=TEMPORAL_FILTER,
+                        help=f"[V2] Zamansal yumuşatma: son --smooth karenin ortalaması ya da şerit Kalman "
+                             f"filtresi (varsayılan: {TEMPORAL_FILTER})")
     parser.add_argument("--lane-width-range", type=float, nargs=2, default=LANE_WIDTH_RANGE_M,
                         help="Kabul edilen şerit genişliği, m (en az, en çok); varsayılan: ölçek dosyasındaki "
                              f"gerçek genişliğin ±%%{LANE_WIDTH_TOLERANCE * 100:.0f}'si")
@@ -752,7 +779,7 @@ def main():
                                 blur_target=args.blur_target, obstacles=args.obstacles, model_path=args.model,
                                 yolo_iou=args.iou, yolo_device=args.device, prior_search=args.prior_search,
                                 curvature_ratio_max=args.curv_ratio, track_obstacles=args.track_obstacles,
-                                tracker=args.tracker)
+                                tracker=args.tracker, temporal_filter=args.temporal)
         low, high = pipeline.lane_width_range_m
         print(f"Kabul edilen şerit genişliği: {low:.2f}–{high:.2f} m")
         if pipeline.obstacles:
