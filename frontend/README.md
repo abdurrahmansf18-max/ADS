@@ -47,17 +47,16 @@ okunur; arayüz modülü değiştirmez.
 
 | Bölüm | İçinde |
 |---|---|
-| Başlık | gereksinim no, ad, "?" (ne işe yaradığı), durum rozeti |
+| Başlık | gereksinim no, ad, durum rozeti |
 | 1 Girdi | gerçek veri (varsayılan / yükle / yol) ya da başka işlemlerin çıktıları |
 | 2 Ayarlar | başlıkta "N ayarlanabilir · M sabit"; ayarlanabilir ayarlar ve kapalı "Sabit ayarlar (M)" kutusu |
 | 3 Çalıştır | kilitler, "▶ Çalıştır" / "■ Durdur", "Komut"; biten kurulum adımında "✓ Bitti" ve "↺ Yeniden yap" |
 | 4 İlerleme | tek satır durum (çok komutluda çubuk), açılır "Terminal çıktısı" |
-| 5 Sonuç | değer kartları, görüntüler, tablolar; teknik ayrıntı açılır kutularda; dosya yolları "?" içinde |
+| 5 Sonuç | değer kartları, görüntüler, tablolar; teknik ayrıntı açılır kutularda |
 
 Kurallar:
 
-- **Sayfada açıklama yazısı yoktur.** Her açıklama, başlığın yanındaki mor "?" düğmesindedir (`kart.note`,
-  `kart.section(...)` içindeki `notes.add(...)`).
+- **Projeksiyon uyumlu açık tema ve sade ekran:** Yüksek kontrastlı açık tema (`config.toml` + `tema.py`) kullanılır; ekran kalabalığını önlemek için `?` ipucu simgeleri gizlidir.
 - **Renk tek başına bilgi taşımaz;** yanında simge ve yazı vardır: ✓ bitti · ● sırada / çalışıyor ·
   ▶ çalıştırılabilir · ↻ yeniden yapılmalı · 🔒 kilitli · ! uyarı · ✗ hata · ■ durduruldu (`tema.STATES`).
 - Biten kurulum adımında Girdi ve Ayarlar **kilitli** görünür (kullanılan değerler).
@@ -69,7 +68,7 @@ Kurallar:
 | Değiştirilecek | Dosya |
 |---|---|
 | Ana renkler (düğmeler, zemin, yazı, durum renkleri) | `.streamlit/config.toml` (değişince arayüz yeniden başlatılır) |
-| Özel parçaların renk ve stili (kart, bölüm başlığı, terminal, "?" düğmesi, yan menü) | `bilesenler/tema.py` (`COLORS`, `STATES`, `_CSS`) |
+| Özel parçaların renk ve stili (kart, bölüm başlığı, terminal, yan menü) | `bilesenler/tema.py` (`COLORS`, `STATES`, `_CSS`) |
 | Kartın ve bölümlerin yapısı, başlıklar | `bilesenler/kart.py` |
 | Sonuçların gösterimi | `bilesenler/sonuc.py` |
 | Ayar bileşenleri, sabit ayarlar tablosu | `bilesenler/ayarlar.py` |
@@ -90,7 +89,6 @@ Kurallar:
 | `[class*="st-key-ads_kart"]` | işlem kartının kutusu (`st.container(key="ads_kart_…")`) |
 | `.ads-bolum`, `.ads-bolum-no`, `.ads-bolum-ek`, `[class*="st-key-ads_bolum_"]` | numaralı bölüm başlığı, numarası, yanındaki kısa not, başlık satırı |
 | `.ads-step` | liste ve grup başlıkları (yan menü, adım şeridi, sabit ayar grupları) |
-| `[class*="st-key-ads_not_"]` | mor "?" açıklama düğmesi |
 | `.ads-terminal`, `.ads-cmd`, `.ads-error`, `.ads-warning` | terminal kutusu, komut, HATA ve UYARI satırları |
 | `[class*="st-key-ads_kilit_"]`, `.ads-lock` | kilit kutusu ve neden yazısı (`bilesenler/kilit.py`) |
 | `[class*="st-key-ku_adim_"]`, `[class*="st-key-ti_sec_"]` | Kurulum adım şeridi ve Tek işlem menü düğmeleri (sola hizalı) |

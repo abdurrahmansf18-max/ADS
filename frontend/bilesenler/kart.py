@@ -22,17 +22,12 @@ def _slug(text: str) -> str:
 
 
 def note(lines, key: str) -> None:
-    """Soru işareti düğmesi: tıklayınca not açılır. lines: yazı ya da yazı listesi (boşsa düğme çıkmaz)."""
-    lines = [lines] if isinstance(lines, str) else [line for line in (lines or []) if line]
-    if not lines:
-        return
-    with st.popover("?", key=f"ads_not_{_slug(key)}", type="tertiary", help="Açıklama"):
-        st.markdown("\n\n".join(lines))
+    """Soru işareti düğmesi kapalıdır; çağıran sayfaların arayüz uyumu için korunur."""
+    return None
 
 
 class Notes:
-    """Bir bölümün açıklamaları; bölüm bitince başlığındaki soru işaretine yazılır. extra: başlığın yanındaki kısa
-    not; blok içinde verilirse (ör. ayar sayıları, ancak ayarlar çizilince belli olur) başlık bölüm bitince yazılır."""
+    """Bir bölümün meta bilgilerini taşır. extra: başlığın yanındaki kısa not (ör. ayar sayıları)."""
 
     def __init__(self):
         self.lines: list[str] = []
@@ -43,10 +38,8 @@ class Notes:
 
 
 def heading(html: str, lines=None, key: str = "", css: str = "ads-step") -> None:
-    """Başlık ve yanında soru işareti (liste ve şerit başlıkları için)."""
-    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-        st.markdown(f"<div class='{css}'>{html}</div>", unsafe_allow_html=True, width="content")
-        note(lines, key or html)
+    """Başlık (liste, kart ve sayfa başlıkları için)."""
+    st.markdown(f"<div class='{css}'>{html}</div>", unsafe_allow_html=True)
 
 
 def page_title(title: str, lines=None):
@@ -96,11 +89,7 @@ def section(title: str, extra: str = ""):
     with st.container(horizontal=True, vertical_alignment="center", gap="small", key=f"ads_bolum_{_CARD.get()}_{_slug(title)}"):
         title_slot = st.empty()
         title_slot.markdown(header(extra), unsafe_allow_html=True, width="content")
-        slot = st.empty()
     notes = Notes()
     yield notes
     if notes.extra is not None:
         title_slot.markdown(header(notes.extra), unsafe_allow_html=True, width="content")
-    if notes.lines:
-        with slot.container():
-            note(notes.lines, key=f"bolum_{_CARD.get()}_{title}")
