@@ -8,15 +8,18 @@ Ne işe yarar:
 Nasıl çalışır:
     Kutunun alt-orta noktası M ile kuş bakışına taşınır. Aynı yükseklikte sol ve sağ şeridin x'i
     polinomdan bulunur; nokta ikisinin arasındaysa nesne şeritte sayılır. Mesafe = (alt kenar - nokta)
-    x ym; 10 m'den yakını kırmızı, 25 m'den yakını sarı risktir.
+    x ym. Takip kimliği (track_id) varsa kareler arası mesafe değişiminden yaklaşma hızı (m/s) ve
+    çarpışmaya kalan süre (TTC = mesafe / yaklaşma hızı) hesaplanır. Kırmızı risk: mesafe < 10 m veya
+    TTC <= 2.0 sn; sarı risk: 10–25 m veya 2.0 < TTC <= 4.0 sn; yeşil: >= 25 m ve > 4.0 sn (yalnız kendi
+    şeridimizde).
 
 Bağlantılar:
-    Alır : 5.3'ün filtreli tespitleri (alt-orta nokta), 2.4'ün polinomları (şerit sınırları),
+    Alır : 5.3'ün filtreli tespitleri (alt-orta nokta; varsa track_id), 2.4'ün polinomları (şerit sınırları),
            1.2'nin perspektif dosyası (M) ve 1.3'ün ölçeği (ym). Tespitler ve şeritler aynı videonun aynı
            karelerinden olmalıdır.
-    Verir: <ad>_serit_iliskisi.npz (durum, mesafe, risk); ana hatta kutu rengi (şeritte kırmızı, dışında
-           yeşil) ve risk yazısı.
-    Ana hat: main.py her karede relate() çağırır.
+    Verir: <ad>_serit_iliskisi.npz (durum, mesafe, yaklaşma hızı, TTC, risk); ana hatta kutu rengi
+           (şeritte kırmızı, dışında yeşil) ve risk/TTC yazısı.
+    Ana hat: main.py her karede relate() ve ApproachTracker kullanır.
 
 Parametreler:
     --detections  Başka gereksinimden: 5.3'ün çıktısı (varsayılan kolay video).
@@ -24,11 +27,14 @@ Parametreler:
     --perspective, --scale   Başka gereksinimden: 1.2 ve 1.3'ün kurulum dosyaları.
     --offset-m    Gerçek veri: kuş bakışının alt kenarı ile aracın önü arasındaki mesafe (ölçülmeli).
                   [DEĞİŞTİR]
-    --red-m, --yellow-m   Ayar: risk sınırları (doküman örneği). [DEĞİŞTİR]
-    --source, --calibration   Yalnız çizim için: kaynak video ve 1.1'in kalibrasyonu.
+    --red-m, --yellow-m          Ayar: mesafe risk sınırları (10 / 25 m). [DEĞİŞTİR]
+    --red-ttc, --yellow-ttc      [V2] Ayar: TTC risk sınırları (2.0 / 4.0 sn).
+    --min-approach, --fps        [V2] Ayar: TTC alt hız eşiği (m/s) ve tek başına çalışma için video FPS'i.
+    --source, --calibration      Yalnız çizim için: kaynak video ve 1.1'in kalibrasyonu.
 """
 
 import argparse
+from collections import deque
 import csv
 import math
 import sys
@@ -56,9 +62,16 @@ LANES_PATH = OUTPUTS / "2.4 Polinom uydurma" / "kolay_video_iyi_isik_undistorted
 PERSPECTIVE_PATH = DATA_DIR / "uretilen_veri" / "kurulum_dosyalari" / "kolay_video" / "perspektif.npz"
 SCALE_PATH = DATA_DIR / "uretilen_veri" / "kurulum_dosyalari" / "kolay_video" / "olcek.npz"
 
-# [DEĞİŞTİR] Risk eşikleri (m), yalnız kendi şeridimizdeki nesne için (İnşa: örnek 10 / 25).
+# [DEĞİŞTİR] Risk eşikleri, yalnız kendi şeridimizdeki nesne için (mesafe + TTC birlikte).
+# Kırmızı: mesafe < 10 m veya TTC <= 2.0 sn | Sarı: 10–25 m veya 2.0 < TTC <= 4.0 sn | Yeşil: >= 25 m ve > 4.0 sn.
 RED_M = 10.0
 YELLOW_M = 25.0
+RED_TTC_S = 2.0               # [V2] Kırmızı risk TTC üst sınırı (sn): sürücü tepki + fren eşiği
+YELLOW_TTC_S = 4.0            # [V2] Sarı risk TTC üst sınırı (sn): erken uyarı eşiği
+MIN_APPROACH_MPS = 0.5        # [V2] Bu hızın altındaki değişim sabit/gürültü sayılır, TTC hesaplanmaz (m/s)
+FPS = 25.0                    # [V2] Tek başına çalışırken kare süresi (1 / FPS) için varsayılan video FPS'i
+SPEED_WINDOW = 5              # [V2] Yaklaşma hızı eğimi için bakılan son kare sayısı (kısa gürültüyü yumuşatır)
+TRACK_MAX_GAP = 10            # [V2] Bir takip kimliği bu kadar kareden uzun kaybolursa geçmişi sıfırlanır
 OFFSET_M = 0.0                # [EK] kuş bakışı alt kenarından aracın önüne sabit uzaklık
 
 LANE_WIDTH_FALLBACK = True    # [EK] tek şerit yoksa 1.3'teki şerit genişliğiyle tahmin et
@@ -72,7 +85,7 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".m4v"}
 DETECTION_KEYS = ("det_frame", "boxes", "xyxy", "xywh", "xyxyn", "xywhn", "bottom_center", "area",
                   "truncated", "bottom_truncated", "class_id", "class_name", "confidence", "kept_index",
-                  "risk_group")
+                  "risk_group", "track_id")
 RISK_ORDER = {"yok": 0, "yesil": 1, "sari": 2, "kirmizi": 3}
 RISK_BGR = {"kirmizi": (0, 0, 255), "sari": (0, 220, 255), "yesil": (0, 200, 0), "yok": (200, 200, 200)}
 
@@ -163,8 +176,91 @@ def lane_bounds(left_fit, right_fit, y, lane_width_px, fallback):
     return xl, xr, estimated
 
 
-def relate(det, lanes_by_frame, birdseye, scale, args):
-    """Her tespit için kuş bakışı nokta, şerit durumu, örtüşme, mesafe ve risk."""
+def classify_risk(status, distance_m, ttc_s=math.nan, red_m=RED_M, yellow_m=YELLOW_M,
+                  red_ttc_s=RED_TTC_S, yellow_ttc_s=YELLOW_TTC_S):
+    """[V2] Mesafe ve çarpışmaya kalan süre (TTC) birlikte değerlendirilerek risk sınıfı belirlenir.
+
+    Yalnız kendi şeridimizdeki ('seritte') nesnelere risk atanır; yan şerit veya belirsiz nesneler 'yok' kalır.
+    TTC yalnızca nesne yaklaşıyorken sonludur (sabit ya da uzaklaşan nesnede NaN).
+    """
+    if status != "seritte" or not math.isfinite(distance_m):
+        return "yok"
+    has_ttc = math.isfinite(ttc_s) and ttc_s >= 0.0
+    if distance_m < red_m or (has_ttc and ttc_s <= red_ttc_s):
+        return "kirmizi"
+    if distance_m < yellow_m or (has_ttc and ttc_s <= yellow_ttc_s):
+        return "sari"
+    return "yesil"
+
+
+class ApproachTracker:
+    """[V2] Takip kimliğine göre kareler arası mesafe geçmişinden yaklaşma hızı (m/s) ve TTC (sn) hesaplar.
+
+    Pozitif hız nesnenin yaklaştığını (mesafenin azaldığını), negatif hız uzaklaştığını gösterir.
+    Kısa penceredeki (varsayılan son 5 kare) en küçük kareler doğrusal eğimi tek karelik kutu titremesini
+    yumuşatır ve sabit hızlı yaklaşmada gecikme üretmez.
+    """
+
+    def __init__(self, speed_window=SPEED_WINDOW, max_gap=TRACK_MAX_GAP, min_approach_mps=MIN_APPROACH_MPS):
+        self.speed_window = max(2, int(speed_window))
+        self.max_gap = max(1, int(max_gap))
+        self.min_approach_mps = float(min_approach_mps)
+        self._history = {}
+        self.frame_idx = -1
+        self.time_s = 0.0
+
+    def reset(self):
+        """Bağımsız görüntüler veya videolar arasında tüm takip geçmişini temizler."""
+        self._history.clear()
+        self.frame_idx = -1
+        self.time_s = 0.0
+
+    def step(self, track_ids, distances_m, dt):
+        """Tek kare ilerler; her tespit için (yaklasma_hizi_mps, ttc_s) dizilerini döndürür.
+
+        Boş karelerde de çağrılmalıdır ki kare aralığı ve zaman damgası kaymasın.
+        """
+        if self.frame_idx >= 0 and math.isfinite(dt) and dt > 0:
+            self.time_s += float(dt)
+        self.frame_idx += 1
+
+        stale = [tid for tid, hist in self._history.items() if self.frame_idx - hist[-1][2] > self.max_gap]
+        for tid in stale:
+            del self._history[tid]
+
+        n = len(track_ids)
+        speeds = np.full(n, np.nan, dtype=np.float64)
+        ttcs = np.full(n, np.nan, dtype=np.float64)
+        seen_in_frame = set()
+        for i in range(n):
+            tid = int(track_ids[i])
+            dist = float(distances_m[i])
+            if tid < 0 or not math.isfinite(dist) or tid in seen_in_frame:
+                continue
+            seen_in_frame.add(tid)
+            hist = self._history.get(tid)
+            if hist is None or (self.frame_idx - hist[-1][2]) > self.max_gap:
+                hist = deque(maxlen=self.speed_window)
+                self._history[tid] = hist
+            hist.append((self.time_s, dist, self.frame_idx))
+            if len(hist) < 2:
+                continue
+            ts = np.fromiter((p[0] for p in hist), dtype=np.float64, count=len(hist))
+            ds = np.fromiter((p[1] for p in hist), dtype=np.float64, count=len(hist))
+            t_centered = ts - ts.mean()
+            denom = float(np.dot(t_centered, t_centered))
+            if denom <= 1e-12:
+                continue
+            slope = float(np.dot(t_centered, ds - ds.mean()) / denom)       # dd/dt (m/s)
+            approach = -slope                                               # +: yaklaşıyor, -: uzaklaşıyor
+            speeds[i] = approach
+            if approach > self.min_approach_mps:
+                ttcs[i] = max(0.0, dist) / approach
+        return speeds, ttcs
+
+
+def relate(det, lanes_by_frame, birdseye, scale, args, tracker=None, dt=None):
+    """Her tespit için kuş bakışı nokta, şerit durumu, örtüşme, mesafe, yaklaşma hızı, TTC ve risk."""
     bottom = det["bottom_center"].astype(np.float64)
     xyxy = det["xyxy"].astype(np.float64)
     bev = birdseye.to_birdseye(bottom)
@@ -176,7 +272,8 @@ def relate(det, lanes_by_frame, birdseye, scale, args):
     out = {"bev_point": bev, "lane_left_x": np.full(m, np.nan), "lane_right_x": np.full(m, np.nan),
            "lane_estimated": np.zeros(m, bool), "status": np.empty(m, dtype="<U10"),
            "lane_overlap": np.zeros(m), "distance_m": np.full(m, np.nan),
-           "distance_reliable": np.zeros(m, bool), "risk": np.full(m, "yok", dtype="<U7")}
+           "distance_reliable": np.zeros(m, bool), "approach_speed_mps": np.full(m, np.nan),
+           "ttc_s": np.full(m, np.nan), "risk": np.full(m, "yok", dtype="<U7")}
     for i in range(m):
         x, y = bev[i]
         inside_region = 0 <= x < wb and 0 <= y < hb
@@ -201,9 +298,32 @@ def relate(det, lanes_by_frame, birdseye, scale, args):
         out["lane_overlap"][i] = max(0.0, min(b, xr) - max(a, xl)) / (b - a) if b > a else float(xl < x < xr)
         truncated = bool(det["bottom_truncated"][i]) if "bottom_truncated" in det else False
         out["distance_reliable"][i] = inside_region and not truncated
-        if out["status"][i] == "seritte":
-            d = out["distance_m"][i]
-            out["risk"][i] = "kirmizi" if d < args.red_m else ("sari" if d < args.yellow_m else "yesil")
+
+    red_ttc_s = float(getattr(args, "red_ttc_s", RED_TTC_S))
+    yellow_ttc_s = float(getattr(args, "yellow_ttc_s", YELLOW_TTC_S))
+    min_approach = float(getattr(args, "min_approach", MIN_APPROACH_MPS))
+    step_dt = float(dt) if dt is not None else 1.0 / float(getattr(args, "fps", FPS))
+
+    if tracker is not None:
+        track_ids = np.asarray(det["track_id"], dtype=np.int64) if "track_id" in det else np.full(m, -1, dtype=np.int64)
+        speeds, ttcs = tracker.step(track_ids, out["distance_m"], step_dt)
+        out["approach_speed_mps"], out["ttc_s"] = speeds, ttcs
+    elif "track_id" in det and m > 0:
+        batch_tracker = ApproachTracker(min_approach_mps=min_approach)
+        det_frame = np.asarray(det["det_frame"], dtype=np.int64)
+        track_ids = np.asarray(det["track_id"], dtype=np.int64)
+        n_frames = len(det["frame"]) if "frame" in det else int(det_frame.max()) + 1
+        for f in range(n_frames):
+            sel = np.flatnonzero(det_frame == f)
+            speeds, ttcs = batch_tracker.step(track_ids[sel], out["distance_m"][sel], step_dt)
+            if len(sel):
+                out["approach_speed_mps"][sel] = speeds
+                out["ttc_s"][sel] = ttcs
+
+    for i in range(m):
+        out["risk"][i] = classify_risk(
+            str(out["status"][i]), float(out["distance_m"][i]), float(out["ttc_s"][i]),
+            red_m=args.red_m, yellow_m=args.yellow_m, red_ttc_s=red_ttc_s, yellow_ttc_s=yellow_ttc_s)
     return out
 
 
@@ -326,7 +446,12 @@ def draw_compare(frame, sel, det, rel, fits, birdseye, scale, args):
         x1, y1, x2, y2 = (int(round(v)) for v in det["xyxy"][i])
         cv2.rectangle(cam, (x1, y1), (x2, y2), color, thickness=th)
         d = rel["distance_m"][i]
-        text = f"{det['class_name'][i]} {status}" + (f" {d:.1f}m" if math.isfinite(d) else "")
+        ttc = rel["ttc_s"][i]
+        tid = int(det["track_id"][i]) if "track_id" in det else -1
+        prefix = f"#{tid} " if tid >= 0 else ""
+        text = f"{prefix}{det['class_name'][i]} {status}" + (f" {d:.1f}m" if math.isfinite(d) else "")
+        if status == "seritte" and math.isfinite(ttc):
+            text += f" TTC {ttc:.1f}s"
         put(cam, text, (x1 + 2, max(15, y1 - 6)), color, fs, th)
         bx, by = (int(round(v)) for v in det["bottom_center"][i])
         cv2.circle(cam, (bx, by), 6, color, thickness=-1)
@@ -346,7 +471,9 @@ def draw_compare(frame, sel, det, rel, fits, birdseye, scale, args):
 def run(args):
     det, lanes, birdseye, scale = load_inputs(args)
     lanes_by_frame, names = match_frames(det, lanes)
-    rel = relate(det, lanes_by_frame, birdseye, scale, args)
+    fps_used = float(det["fps"]) if ("fps" in det and math.isfinite(float(det["fps"])) and float(det["fps"]) > 0
+                                     and args.fps == FPS) else args.fps
+    rel = relate(det, lanes_by_frame, birdseye, scale, args, dt=1.0 / fps_used)
 
     n = len(names)
     frame_risk, nearest = np.full(n, "yok", dtype="<U7"), np.full(n, np.nan)
@@ -360,9 +487,11 @@ def run(args):
     counts = {s: int((rel["status"] == s).sum()) for s in ("seritte", "disinda", "bolge_disi", "belirsiz")}
     print(f"{n} kare ({len(lanes_by_frame)} karede şerit var), {m} tespit: " +
           ", ".join(f"{k} {v}" for k, v in counts.items()) +
-          f"; risk eşikleri < {args.red_m:g} m kırmızı, < {args.yellow_m:g} m sarı")
+          f"; risk eşikleri kırmızı (< {args.red_m:g} m veya TTC <= {args.red_ttc_s:g} sn), "
+          f"sarı (< {args.yellow_m:g} m veya TTC <= {args.yellow_ttc_s:g} sn)")
     for i in range(min(m, 10)):
-        d = rel["distance_m"][i]
+        d, spd, ttc = rel["distance_m"][i], rel["approach_speed_mps"][i], rel["ttc_s"][i]
+        tid = int(det["track_id"][i]) if "track_id" in det else -1
         extra = []
         if rel["lane_estimated"][i]:
             extra.append("bir sınır tahmini")
@@ -370,8 +499,10 @@ def run(args):
             extra.append(f"alt kenarın %{100 * rel['lane_overlap'][i]:.0f}'i şeritte")
         if math.isfinite(d) and not rel["distance_reliable"][i]:
             extra.append("mesafe güvenilmez")
-        print(f"  {names[det['det_frame'][i]]}: {det['class_name'][i]} {float(det['confidence'][i]):.2f} -> "
-              f"{rel['status'][i]}" + (f", {d:.1f} m" if math.isfinite(d) else "") +
+        id_txt = f"#{tid} " if tid >= 0 else ""
+        ttc_txt = f", yaklaşma {spd:+.1f} m/s" + (f", TTC {ttc:.1f} sn" if math.isfinite(ttc) else "") if math.isfinite(spd) else ""
+        print(f"  {names[det['det_frame'][i]]}: {id_txt}{det['class_name'][i]} {float(det['confidence'][i]):.2f} -> "
+              f"{rel['status'][i]}" + (f", {d:.1f} m" if math.isfinite(d) else "") + ttc_txt +
               f", risk {rel['risk'][i]}" + (f" ({'; '.join(extra)})" if extra else ""))
     if m > 10:
         print(f"  ... ({m - 10} tespit daha)")
@@ -388,7 +519,10 @@ def run(args):
     out_path = args.out_dir / f"{stem}_serit_iliskisi.npz"
     payload = {**det, **rel, "frame_risk": frame_risk, "nearest_m": nearest,
                "lanes_found": np.array([f in lanes_by_frame for f in range(n)]),
-               "red_m": np.float64(args.red_m), "yellow_m": np.float64(args.yellow_m), "offset_m": np.float64(args.offset_m)}
+               "red_m": np.float64(args.red_m), "yellow_m": np.float64(args.yellow_m),
+               "red_ttc_s": np.float64(args.red_ttc_s), "yellow_ttc_s": np.float64(args.yellow_ttc_s),
+               "min_approach_mps": np.float64(args.min_approach), "fps": np.float64(fps_used),
+               "offset_m": np.float64(args.offset_m)}
     try:
         np.savez(out_path, **payload)
         print(f"Kaydedildi: {out_path}")
@@ -396,13 +530,19 @@ def run(args):
             with open(args.out_dir / f"{stem}_serit_iliskisi.csv", "w", newline="", encoding="utf-8") as fh:
                 w = csv.writer(fh)
                 w.writerow(["kare", "sinif", "guven", "alt_orta_x", "alt_orta_y", "kus_x", "kus_y", "serit_sol_x",
-                            "serit_sag_x", "durum", "serit_ortusme", "mesafe_m", "mesafe_guvenilir", "risk"])
+                            "serit_sag_x", "durum", "serit_ortusme", "mesafe_m", "mesafe_guvenilir", "risk",
+                            "takip_id", "yaklasma_hizi_mps", "ttc_s"])
                 for i in range(m):
+                    tid = int(det["track_id"][i]) if "track_id" in det else -1
+                    spd, ttc = rel["approach_speed_mps"][i], rel["ttc_s"][i]
                     w.writerow([names[det["det_frame"][i]], str(det["class_name"][i]), f"{float(det['confidence'][i]):.3f}",
                                 *(f"{v:.1f}" for v in det["bottom_center"][i]), *(f"{v:.1f}" for v in rel["bev_point"][i]),
                                 f"{rel['lane_left_x'][i]:.1f}", f"{rel['lane_right_x'][i]:.1f}", rel["status"][i],
                                 f"{rel['lane_overlap'][i]:.2f}", f"{rel['distance_m'][i]:.2f}",
-                                int(rel["distance_reliable"][i]), rel["risk"][i]])
+                                int(rel["distance_reliable"][i]), rel["risk"][i],
+                                "" if tid < 0 else tid,
+                                "" if not math.isfinite(spd) else f"{spd:.2f}",
+                                "" if not math.isfinite(ttc) else f"{ttc:.2f}"])
             print(f"Kaydedildi: {args.out_dir / f'{stem}_serit_iliskisi.csv'}")
     except OSError as exc:
         raise InputError(f"Sonuç yazılamadı: {args.out_dir} ({exc})") from None
@@ -464,6 +604,14 @@ def parse_args(argv=None):
     p.add_argument("--out-dir", type=Path, default=OUTPUT_DIR, help=f"Çıktı klasörü (varsayılan: {OUTPUT_DIR})")
     p.add_argument("--red-m", type=float, default=RED_M, help=f"Kırmızı risk sınırı, m (varsayılan: {RED_M})")
     p.add_argument("--yellow-m", type=float, default=YELLOW_M, help=f"Sarı risk sınırı, m (varsayılan: {YELLOW_M})")
+    p.add_argument("--red-ttc", dest="red_ttc_s", type=float, default=RED_TTC_S,
+                   help=f"[V2] Kırmızı risk TTC üst sınırı, sn (varsayılan: {RED_TTC_S})")
+    p.add_argument("--yellow-ttc", dest="yellow_ttc_s", type=float, default=YELLOW_TTC_S,
+                   help=f"[V2] Sarı risk TTC üst sınırı, sn (varsayılan: {YELLOW_TTC_S})")
+    p.add_argument("--min-approach", type=float, default=MIN_APPROACH_MPS,
+                   help=f"[V2] TTC için en küçük yaklaşma hızı, m/s (varsayılan: {MIN_APPROACH_MPS})")
+    p.add_argument("--fps", type=float, default=FPS,
+                   help=f"[V2] Kareler arası süre (1 / FPS) için video FPS'i (varsayılan: {FPS})")
     p.add_argument("--offset-m", type=float, default=OFFSET_M,
                    help=f"Kuş bakışı alt kenarından aracın önüne sabit uzaklık, m (varsayılan: {OFFSET_M})")
     p.add_argument("--no-lane-width-fallback", dest="lane_width_fallback", action="store_false",
@@ -478,6 +626,12 @@ def parse_args(argv=None):
 def validate_args(args):
     if not (math.isfinite(args.red_m) and math.isfinite(args.yellow_m) and 0 < args.red_m < args.yellow_m):
         raise InputError(f"0 < --red-m < --yellow-m olmalı, verilen: {args.red_m} / {args.yellow_m}")
+    if not (math.isfinite(args.red_ttc_s) and math.isfinite(args.yellow_ttc_s) and 0 < args.red_ttc_s < args.yellow_ttc_s):
+        raise InputError(f"0 < --red-ttc < --yellow-ttc olmalı, verilen: {args.red_ttc_s} / {args.yellow_ttc_s}")
+    if not (math.isfinite(args.min_approach) and args.min_approach >= 0):
+        raise InputError(f"--min-approach negatif olmayan bir sayı olmalı, verilen: {args.min_approach}")
+    if not (math.isfinite(args.fps) and args.fps > 0):
+        raise InputError(f"--fps pozitif bir sayı olmalı, verilen: {args.fps}")
     if not (math.isfinite(args.offset_m) and args.offset_m >= 0):
         raise InputError(f"--offset-m negatif olmayan bir sayı olmalı, verilen: {args.offset_m}")
 

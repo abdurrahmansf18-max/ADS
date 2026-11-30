@@ -13,8 +13,8 @@ Nasıl çalışır:
 Bağlantılar:
     Alır : 1.1'in kalibrasyon.npz dosyası; kutular şerit hattıyla aynı düzeltilmiş görüntüde olsun
            diye.
-    Verir: <ad>_tespit.npz (boxes, class_name, confidence, frame) -> 5.2 ve 5.3.
-    Ana hat: main.py modeli load_model() ile bir kez yükler, her karede detect() çağırır.
+    Verir: <ad>_tespit.npz (boxes, class_name, confidence, frame; --track ile track_id) -> 5.2 ve 5.3.
+    Ana hat: main.py modeli load_model() ile bir kez yükler, her karede detect() ya da track() çağırır.
 
 Parametreler:
     --input       Gerçek veri: video ya da görüntü (varsayılan kolay video). [DEĞİŞTİR]
@@ -23,6 +23,7 @@ Parametreler:
     --iou         Başka gereksinimden: 5.4'ün analiziyle seçilen değer (0.7).
     --device      Ayar: cihaz; varsayılan auto (GPU ve CPU kısa bir ölçümle karşılaştırılır, hızlı olan seçilir).
     --choose-device   Yalnız cihaz seçimini yapar ve çıkar (docker/baslat.sh kurulumda çalıştırır).
+    --track, --tracker  [V2] Ultralytics çoklu nesne takibi (ByteTrack / BoT-SORT) ile kalıcı kimlik (track_id).
     --conf, --classes   Ayar (asıl güven ve sınıf filtresi 5.3'te).
 """
 
@@ -34,6 +35,7 @@ import platform
 import sys
 import tempfile
 import time
+import types
 import zipfile
 from pathlib import Path
 
@@ -63,6 +65,10 @@ IOU = 0.7                     # NMS IoU eşiği (ultralytics varsayılanı)
 IMGSZ = 640                   # ağ giriş boyutu (px); kutular girdinin kendi piksellerinde döner
 DEVICE = "auto"               # "auto": GPU ve CPU ölçülür, hızlı olan; ya da "cpu" / "0" (GPU numarası)
 CLASSES = None                # None: tüm COCO sınıfları; ör. ("car", "person", "truck")
+
+# [V2] Çoklu nesne takibi (ByteTrack / BoT-SORT): aynı nesneye kareler arası kalıcı kimlik (track_id) verir.
+TRACK = False                 # tek başına çalıştırmada kapalı; --track ile açılır (main.py varsayılan açık)
+TRACKER = "bytetrack.yaml"    # ultralytics takip yapılandırması ("bytetrack.yaml" ya da "botsort.yaml")
 
 # Video: her FRAME_STEP karede bir, en çok MAX_FRAMES kare (None = tümü).
 FRAME_STEP = 1
@@ -302,6 +308,55 @@ def class_ids(model, names):
     return [lookup[n] for n in names]
 
 
+def _ensure_tracker_lap():
+    """[V2] Ultralytics ByteTrack/BoT-SORT'un kullandığı 'lap' paketi kurulu değilse
+    ultralytics'in kendi saf NumPy doğrusal atama çözücüsüyle çevrimdışı uyumluluk sağlar."""
+    if "lap" in sys.modules:
+        return
+    try:
+        import lap  # noqa: F401
+        return
+    except ImportError:
+        pass
+    from ultralytics.utils.ops import linear_sum_assignment
+
+    def _lapjv(cost, extend_cost=False, cost_limit=np.inf):
+        c = np.asarray(cost, dtype=np.float64)
+        n, m = c.shape
+        if n == 0 or m == 0:
+            return 0.0, np.full(n, -1, dtype=np.int64), np.full(m, -1, dtype=np.int64)
+        c_clean = np.where(np.isnan(c), np.inf, c)
+        if np.isfinite(cost_limit):
+            # (n + m) x (n + m) genişletilmiş matris: eşleşmeyen satır/sütun maliyeti cost_limit / 2,
+            # böylece bir (i, j) çifti yalnızca c[i, j] <= cost_limit olduğunda eşleştirilir.
+            half = float(cost_limit) / 2.0
+            ext = np.zeros((n + m, n + m), dtype=np.float64)
+            ext[:n, :m] = c_clean
+            ext[:n, m:] = half
+            ext[n:, :m] = half
+            rows, cols = linear_sum_assignment(ext)
+            x = np.full(n, -1, dtype=np.int64)
+            y = np.full(m, -1, dtype=np.int64)
+            total = 0.0
+            for i, j in zip(rows, cols):
+                if i < n and j < m and c_clean[i, j] <= cost_limit:
+                    x[i] = j
+                    y[j] = i
+                    total += c_clean[i, j]
+            return total, x, y
+        rows, cols = linear_sum_assignment(c_clean)
+        x = np.full(n, -1, dtype=np.int64)
+        y = np.full(m, -1, dtype=np.int64)
+        x[rows] = cols
+        y[cols] = rows
+        return float(c_clean[rows, cols].sum()), x, y
+
+    lap_mod = types.ModuleType("lap")
+    lap_mod.__version__ = "0.5.12-numpy-fallback"
+    lap_mod.lapjv = _lapjv
+    sys.modules["lap"] = lap_mod
+
+
 def detect(model, frame, args, classes):
     """Tek kare -> (kutular float32[K, 4], sınıf int64[K], güven float32[K])."""
     try:
@@ -312,8 +367,42 @@ def detect(model, frame, args, classes):
                          "  -> --device'ı kontrol et (auto, cpu ya da GPU numarası); "
                          "GPU'da sorun varsa --device cpu dene.") from None
     boxes = result.boxes
-    return (boxes.xyxy.cpu().numpy().astype(np.float32), boxes.cls.cpu().numpy().astype(np.int64),
+    return (boxes.xyxy.cpu().numpy().astype(np.float32).reshape(-1, 4),
+            boxes.cls.cpu().numpy().astype(np.int64),
             boxes.conf.cpu().numpy().astype(np.float32))
+
+
+def track(model, frame, args, classes, persist=True):
+    """[V2] Tek kare -> (kutular float32[K, 4], sınıf int64[K], güven float32[K], takip_id int64[K]).
+
+    Ultralytics'in gömülü çoklu nesne takipçisini (ByteTrack / BoT-SORT) kalıcı durumla çağırır;
+    kimlik atanmayan kutular için takip kimliği -1 döner.
+    """
+    _ensure_tracker_lap()
+    tracker = getattr(args, "tracker", TRACKER)
+    try:
+        result = model.track(source=frame, persist=persist, tracker=tracker, conf=args.conf,
+                             iou=args.iou, imgsz=args.imgsz, device=args.device, classes=classes,
+                             verbose=False)[0]
+    except Exception as exc:
+        raise InputError(f"YOLO takibi başarısız ({type(exc).__name__}: {exc})\n"
+                         "  -> --tracker (bytetrack.yaml / botsort.yaml) ve --device ayarlarını kontrol et.") from None
+    boxes = result.boxes
+    xyxy = boxes.xyxy.cpu().numpy().astype(np.float32).reshape(-1, 4)
+    cls = boxes.cls.cpu().numpy().astype(np.int64)
+    conf = boxes.conf.cpu().numpy().astype(np.float32)
+    if boxes.id is not None:
+        track_ids = boxes.id.cpu().numpy().astype(np.int64)
+    else:
+        track_ids = np.full(len(xyxy), -1, dtype=np.int64)
+    return xyxy, cls, conf, track_ids
+
+
+def reset_tracker(model):
+    """[V2] Bağımsız görüntüler veya videolar arasında takipçi belleğini ve kimlik sayacını sıfırlar."""
+    predictor = getattr(model, "predictor", None)
+    for tracker in getattr(predictor, "trackers", None) or ():
+        tracker.reset()
 
 
 # --------------------------------------------------------------------------- girdi / çıktı
@@ -375,16 +464,18 @@ def class_color(cid):
     return tuple(int(v) for v in rng.integers(60, 256, 3))
 
 
-def draw_compare(frame, boxes, cls, conf, names, undistorted):
+def draw_compare(frame, boxes, cls, conf, names, undistorted, track_ids=None):
     width = frame.shape[1]
     fs = 0.6 * max(width, 640) / 1280.0 + 0.2
     th = max(1, round(2 * width / 1280.0))
     left, right = frame.copy(), frame.copy()
-    for (x1, y1, x2, y2), c, p in zip(boxes, cls, conf):
+    ids = track_ids if track_ids is not None else np.full(len(boxes), -1, dtype=np.int64)
+    for (x1, y1, x2, y2), c, p, tid in zip(boxes, cls, conf, ids):
         color = class_color(int(c))
         p1, p2 = (int(round(x1)), int(round(y1))), (int(round(x2)), int(round(y2)))
         cv2.rectangle(right, p1, p2, color, thickness=th + 1)
-        label = f"{names[int(c)]} {p:.2f}"         # COCO adları ASCII
+        prefix = f"#{int(tid)} " if int(tid) >= 0 else ""
+        label = f"{prefix}{names[int(c)]} {p:.2f}"         # COCO adları ASCII
         (tw, tht), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, fs, th)
         y_text = max(tht + 4, p1[1] - 4)
         cv2.rectangle(right, (p1[0], y_text - tht - 4), (p1[0] + tw + 4, y_text + base - 2), color,
@@ -448,9 +539,11 @@ def run(args):
 
     print(f"Model: {Path(args.model).name}, cihaz: {device_label(args.device)}, güven >= {args.conf:g}, "
           f"NMS IoU {args.iou:g}, imgsz {args.imgsz}; undistort: {'var' if calibration else 'yok'}; "
+          f"takip: {args.tracker if args.track else 'kapalı'}; "
           f"sınıflar: {', '.join(args.classes) if args.classes else 'tümü'}")
-    frames, det_frame, all_boxes, all_cls, all_conf = [], [], [], [], []
+    frames, det_frame, all_boxes, all_cls, all_conf, all_ids = [], [], [], [], [], []
     image_size, writer, timings = None, None, []
+    src_fps = video_fps(path) / args.frame_step if is_video else None
     try:
         for name, frame in iter_frames(path, args):
             if calibration is not None:
@@ -464,7 +557,11 @@ def run(args):
                     f"{image_size[0]}x{image_size[1]}.\n"
                     "  -> Kutular piksel cinsindendir; aynı boyutta kareler ver.")
             start = time.perf_counter()
-            boxes, cls, conf = detect(model, frame, args, classes)
+            if args.track:
+                boxes, cls, conf, tids = track(model, frame, args, classes, persist=True)
+            else:
+                boxes, cls, conf = detect(model, frame, args, classes)
+                tids = None
             timings.append(time.perf_counter() - start)
             index = len(frames)
             frames.append(name)
@@ -472,15 +569,17 @@ def run(args):
             all_boxes.append(boxes)
             all_cls.append(cls)
             all_conf.append(conf)
+            if tids is not None:
+                all_ids.append(tids)
             if not is_video or len(frames) <= 3:
                 print(f"{name}: {summarize(cls, conf, names)}")
             if args.compare:
-                img = draw_compare(frame, boxes, cls, conf, names, calibration is not None)
+                img = draw_compare(frame, boxes, cls, conf, names, calibration is not None, track_ids=tids)
                 if is_video:
                     if writer is None:
                         writer = cv2.VideoWriter(str(args.out_dir / f"{path.stem}_tespit_karsilastirma.mp4"),
                                                  cv2.VideoWriter_fourcc(*"mp4v"),
-                                                 video_fps(path) / args.frame_step,
+                                                 src_fps,
                                                  (img.shape[1], img.shape[0]), isColor=True)
                         if not writer.isOpened():
                             raise InputError("Karşılaştırma videosu yazılamadı.\n"
@@ -494,8 +593,13 @@ def run(args):
 
     cls_all = np.concatenate(all_cls) if all_cls else np.empty(0, np.int64)
     conf_all = np.concatenate(all_conf) if all_conf else np.empty(0, np.float32)
+    ids_all = np.concatenate(all_ids) if all_ids else None
     n = len(frames)
-    print(f"{n} kare, {len(cls_all)} tespit: {summarize(cls_all, conf_all, names)}")
+    track_note = ""
+    if ids_all is not None:
+        unique_ids = len(set(int(v) for v in ids_all if v >= 0))
+        track_note = f" | takip edilen tekil nesne: {unique_ids}"
+    print(f"{n} kare, {len(cls_all)} tespit: {summarize(cls_all, conf_all, names)}{track_note}")
     # [EK] Hız: ilk kare modelin ısınmasını içerir, ayrı yazılır.
     if n > 1:
         steady = float(np.mean(timings[1:]))
@@ -504,6 +608,13 @@ def run(args):
     else:
         print(f"Hız ({device_label(args.device)}): {1000 * timings[0]:.0f} ms (tek kare; modelin ısınmasını içerir)")
     out_path = args.out_dir / f"{path.stem if path.is_file() else path.name}_tespit.npz"
+    extra = {}
+    if ids_all is not None:
+        extra["track_id"] = ids_all.astype(np.int64)
+        extra["tracked"] = np.bool_(True)
+        extra["tracker"] = np.str_(args.tracker)
+    if src_fps is not None:
+        extra["fps"] = np.float64(src_fps)
     try:
         np.savez(out_path, frame=np.array(frames, dtype=np.str_),
                  det_frame=np.array(det_frame, dtype=np.int64),
@@ -512,7 +623,8 @@ def run(args):
                  confidence=conf_all,
                  class_names=np.array([names[i] for i in range(len(names))], dtype=np.str_),
                  image_size=np.array(image_size, dtype=np.int64), undistorted=np.bool_(calibration is not None),
-                 model=np.str_(Path(args.model).name), conf=np.float64(args.conf), iou=np.float64(args.iou))
+                 model=np.str_(Path(args.model).name), conf=np.float64(args.conf), iou=np.float64(args.iou),
+                 **extra)
     except OSError as exc:
         raise InputError(f"Sonuç yazılamadı: {out_path} ({exc})") from None
     print(f"Kaydedildi: {out_path}")
@@ -550,6 +662,10 @@ def parse_args(argv=None):
                    help=f"Cihaz: auto (GPU ve CPU ölçülür, hızlı olan), cpu ya da GPU numarası (varsayılan: {DEVICE})")
     p.add_argument("--classes", nargs="+", default=list(CLASSES) if CLASSES else None,
                    help="Yalnız bu sınıflar (COCO adları, ör. car person truck); varsayılan: tümü")
+    p.add_argument("--track", action="store_true", default=TRACK,
+                   help="[V2] Nesnelere kareler arası takip kimliği (track_id) ata")
+    p.add_argument("--tracker", default=TRACKER,
+                   help=f"[V2] Ultralytics takip yapılandırması (varsayılan: {TRACKER})")
     p.add_argument("--compare", action="store_true", help="Girdi ve kutulu kareyi yan yana kaydet")
     p.add_argument("--frame-step", type=int, default=FRAME_STEP,
                    help=f"Videoda her N karede bir (varsayılan: {FRAME_STEP})")
