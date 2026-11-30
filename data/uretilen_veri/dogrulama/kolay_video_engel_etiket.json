@@ -1,0 +1,1110 @@
+{
+  "setup": "kolay_video",
+  "video": "data/ortam_verisi/videolar/kolay_video/kolay_video_iyi_isik.mp4",
+  "image_size": [
+    1280,
+    720
+  ],
+  "undistorted": true,
+  "total_frames": 1260,
+  "sampling_rule": "[round(i * (N - 1) / 49) for i in range(50)]",
+  "min_box_px": {
+    "width": 20,
+    "height": 25
+  },
+  "classes": [
+    "person",
+    "bicycle",
+    "car",
+    "motorcycle",
+    "bus",
+    "truck"
+  ],
+  "labeling_method": "Düzeltilmiş (undistort) 1280x720 karelerde yolo11x@1280 ön konumlandırma + 50 karenin tamamında görsel denetim, çift/yanlış kutu temizliği ve kendi şeridimizde (in_own_lane) manuel doğrulama (KITTI min yükseklik >= 25 px ölçütü).",
+  "summary": {
+    "labeled_frames": 50,
+    "total_objects": 78,
+    "in_own_lane_objects": 0,
+    "class_counts": {
+      "car": 78
+    }
+  },
+  "frames": [
+    {
+      "frame_index": 0,
+      "frame_name": "kare00000",
+      "objects": []
+    },
+    {
+      "frame_index": 26,
+      "frame_name": "kare00026",
+      "objects": []
+    },
+    {
+      "frame_index": 51,
+      "frame_name": "kare00051",
+      "objects": []
+    },
+    {
+      "frame_index": 77,
+      "frame_name": "kare00077",
+      "objects": []
+    },
+    {
+      "frame_index": 103,
+      "frame_name": "kare00103",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            208.9,
+            418.5,
+            248.0,
+            444.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 128,
+      "frame_name": "kare00128",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            165.2,
+            418.8,
+            226.7,
+            453.8
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1257.4,
+            456.6,
+            1279.7,
+            537.9
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 154,
+      "frame_name": "kare00154",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1176.6,
+            408.9,
+            1279.7,
+            524.5
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 180,
+      "frame_name": "kare00180",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1111.6,
+            398.4,
+            1279.6,
+            535.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 206,
+      "frame_name": "kare00206",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1080.5,
+            401.5,
+            1279.7,
+            528.1
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 231,
+      "frame_name": "kare00231",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            0.6,
+            431.5,
+            48.0,
+            458.8
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1057.4,
+            400.1,
+            1279.8,
+            520.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 257,
+      "frame_name": "kare00257",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1036.2,
+            401.7,
+            1279.7,
+            517.6
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 283,
+      "frame_name": "kare00283",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            164.0,
+            424.6,
+            234.6,
+            462.4
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1021.1,
+            404.6,
+            1280.0,
+            517.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 308,
+      "frame_name": "kare00308",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            10.7,
+            430.8,
+            93.0,
+            469.8
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1009.0,
+            407.7,
+            1247.1,
+            514.2
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 334,
+      "frame_name": "kare00334",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            0.0,
+            438.2,
+            100.1,
+            476.7
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            998.3,
+            412.0,
+            1212.8,
+            510.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 360,
+      "frame_name": "kare00360",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            978.5,
+            410.2,
+            1170.7,
+            499.9
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 385,
+      "frame_name": "kare00385",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            0.0,
+            459.0,
+            71.4,
+            485.1
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            949.9,
+            410.4,
+            1121.9,
+            494.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 411,
+      "frame_name": "kare00411",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            64.6,
+            448.8,
+            155.6,
+            477.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            922.7,
+            407.5,
+            1078.8,
+            486.6
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 437,
+      "frame_name": "kare00437",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            909.8,
+            409.0,
+            1054.1,
+            484.3
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 462,
+      "frame_name": "kare00462",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            904.7,
+            408.5,
+            1042.0,
+            480.5
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 488,
+      "frame_name": "kare00488",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            8.9,
+            444.8,
+            71.1,
+            470.1
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            898.1,
+            409.5,
+            1030.5,
+            478.8
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 514,
+      "frame_name": "kare00514",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            887.6,
+            406.5,
+            1014.3,
+            473.3
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 540,
+      "frame_name": "kare00540",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            891.0,
+            407.4,
+            1010.5,
+            471.6
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 565,
+      "frame_name": "kare00565",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1.9,
+            439.5,
+            72.9,
+            465.9
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            70.1,
+            429.2,
+            138.5,
+            460.6
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            889.6,
+            411.3,
+            1004.3,
+            473.2
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 591,
+      "frame_name": "kare00591",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            889.1,
+            408.5,
+            997.6,
+            468.5
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 617,
+      "frame_name": "kare00617",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            885.8,
+            417.5,
+            988.0,
+            475.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 642,
+      "frame_name": "kare00642",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            878.1,
+            413.5,
+            971.8,
+            468.2
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 668,
+      "frame_name": "kare00668",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            865.3,
+            414.2,
+            954.2,
+            466.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 694,
+      "frame_name": "kare00694",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            860.7,
+            414.9,
+            947.7,
+            466.6
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1134.1,
+            445.4,
+            1279.6,
+            640.5
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 719,
+      "frame_name": "kare00719",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            860.9,
+            414.1,
+            947.6,
+            465.7
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1013.2,
+            398.7,
+            1279.4,
+            638.8
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 745,
+      "frame_name": "kare00745",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            872.4,
+            415.6,
+            961.0,
+            467.8
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            959.6,
+            404.8,
+            1279.6,
+            584.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 771,
+      "frame_name": "kare00771",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            886.0,
+            414.4,
+            979.7,
+            466.9
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            936.3,
+            407.3,
+            1224.0,
+            557.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 797,
+      "frame_name": "kare00797",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            892.1,
+            415.6,
+            964.3,
+            468.2
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            907.6,
+            411.7,
+            1148.6,
+            541.6
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 822,
+      "frame_name": "kare00822",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            879.6,
+            407.8,
+            1089.2,
+            525.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 848,
+      "frame_name": "kare00848",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            848.5,
+            406.1,
+            1035.0,
+            516.1
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            982.9,
+            407.8,
+            1046.7,
+            475.5
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 874,
+      "frame_name": "kare00874",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            828.4,
+            405.0,
+            995.8,
+            509.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            963.2,
+            405.9,
+            1079.4,
+            481.3
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 899,
+      "frame_name": "kare00899",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            818.4,
+            406.2,
+            975.1,
+            504.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            962.0,
+            405.4,
+            1110.9,
+            487.2
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 925,
+      "frame_name": "kare00925",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            809.2,
+            409.3,
+            956.6,
+            503.8
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            971.7,
+            408.6,
+            1150.0,
+            496.5
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 951,
+      "frame_name": "kare00951",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            805.3,
+            407.6,
+            946.3,
+            497.8
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            998.9,
+            405.4,
+            1200.5,
+            501.1
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 976,
+      "frame_name": "kare00976",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            811.6,
+            410.6,
+            948.0,
+            497.7
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1031.2,
+            406.6,
+            1261.6,
+            511.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1002,
+      "frame_name": "kare01002",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            219.3,
+            432.0,
+            296.0,
+            479.1
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            815.2,
+            404.8,
+            947.8,
+            489.7
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1066.2,
+            401.9,
+            1279.6,
+            511.2
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1028,
+      "frame_name": "kare01028",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            812.3,
+            409.7,
+            942.0,
+            491.9
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1094.1,
+            402.9,
+            1279.7,
+            521.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1053,
+      "frame_name": "kare01053",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            811.1,
+            409.2,
+            936.2,
+            488.8
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1113.8,
+            401.6,
+            1279.6,
+            529.2
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1079,
+      "frame_name": "kare01079",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            808.5,
+            409.5,
+            929.9,
+            486.5
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1131.3,
+            398.8,
+            1279.8,
+            536.1
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1105,
+      "frame_name": "kare01105",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            800.6,
+            408.9,
+            917.3,
+            483.1
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1149.5,
+            398.9,
+            1279.7,
+            522.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1131,
+      "frame_name": "kare01131",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            793.0,
+            410.3,
+            905.1,
+            482.7
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1165.6,
+            403.4,
+            1279.7,
+            527.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1156,
+      "frame_name": "kare01156",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            787.1,
+            406.5,
+            894.9,
+            477.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1186.7,
+            409.6,
+            1279.7,
+            526.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1182,
+      "frame_name": "kare01182",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            0.1,
+            429.7,
+            102.5,
+            461.2
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            792.6,
+            410.3,
+            895.4,
+            478.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1237.3,
+            449.0,
+            1279.7,
+            538.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1208,
+      "frame_name": "kare01208",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            792.4,
+            412.2,
+            891.9,
+            477.3
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1233,
+      "frame_name": "kare01233",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            780.8,
+            410.9,
+            876.0,
+            473.3
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1259,
+      "frame_name": "kare01259",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            753.6,
+            411.3,
+            844.9,
+            471.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            1157.8,
+            388.9,
+            1279.7,
+            488.8
+          ],
+          "in_own_lane": false
+        }
+      ]
+    }
+  ]
+}

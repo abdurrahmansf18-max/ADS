@@ -1,0 +1,639 @@
+{
+  "setup": "viraj_video",
+  "video": "data/ortam_verisi/videolar/viraj_video/harder_challenge_video.mp4",
+  "image_size": [
+    1280,
+    720
+  ],
+  "undistorted": true,
+  "total_frames": 1199,
+  "sampling_rule": "[round(i * (N - 1) / 49) for i in range(50)]",
+  "min_box_px": {
+    "width": 20,
+    "height": 25
+  },
+  "classes": [
+    "person",
+    "bicycle",
+    "car",
+    "motorcycle",
+    "bus",
+    "truck"
+  ],
+  "labeling_method": "Düzeltilmiş (undistort) 1280x720 karelerde yolo11x@1280 ön konumlandırma + 50 karenin tamamında görsel denetim, 3 yanlış pozitif ve 3 çift kutunun temizlenmesi, kaçırılan 2 motosiklet/sürücü sahnesinin (kare 147, 1149) koordinat ızgarasıyla elle eklenmesi ve in_own_lane doğrulaması.",
+  "summary": {
+    "labeled_frames": 50,
+    "total_objects": 33,
+    "in_own_lane_objects": 9,
+    "class_counts": {
+      "person": 8,
+      "motorcycle": 9,
+      "car": 16
+    }
+  },
+  "frames": [
+    {
+      "frame_index": 0,
+      "frame_name": "kare00000",
+      "objects": []
+    },
+    {
+      "frame_index": 24,
+      "frame_name": "kare00024",
+      "objects": []
+    },
+    {
+      "frame_index": 49,
+      "frame_name": "kare00049",
+      "objects": []
+    },
+    {
+      "frame_index": 73,
+      "frame_name": "kare00073",
+      "objects": [
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            54.2,
+            360.2,
+            244.7,
+            522.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 98,
+      "frame_name": "kare00098",
+      "objects": [
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            407.1,
+            443.6,
+            469.0,
+            529.3
+          ],
+          "in_own_lane": true
+        },
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            409.9,
+            376.0,
+            480.5,
+            506.5
+          ],
+          "in_own_lane": true
+        }
+      ]
+    },
+    {
+      "frame_index": 122,
+      "frame_name": "kare00122",
+      "objects": [
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            653.5,
+            446.6,
+            695.1,
+            506.1
+          ],
+          "in_own_lane": true
+        },
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            655.3,
+            401.2,
+            708.1,
+            479.5
+          ],
+          "in_own_lane": true
+        }
+      ]
+    },
+    {
+      "frame_index": 147,
+      "frame_name": "kare00147",
+      "objects": [
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            912.0,
+            424.0,
+            944.0,
+            470.0
+          ],
+          "in_own_lane": true
+        },
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            914.0,
+            396.0,
+            946.0,
+            456.0
+          ],
+          "in_own_lane": true
+        }
+      ]
+    },
+    {
+      "frame_index": 171,
+      "frame_name": "kare00171",
+      "objects": [
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            923.8,
+            371.3,
+            958.0,
+            418.0
+          ],
+          "in_own_lane": true
+        },
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            930.5,
+            393.7,
+            960.5,
+            438.5
+          ],
+          "in_own_lane": true
+        }
+      ]
+    },
+    {
+      "frame_index": 196,
+      "frame_name": "kare00196",
+      "objects": [
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            666.3,
+            427.7,
+            687.1,
+            456.2
+          ],
+          "in_own_lane": true
+        }
+      ]
+    },
+    {
+      "frame_index": 220,
+      "frame_name": "kare00220",
+      "objects": []
+    },
+    {
+      "frame_index": 244,
+      "frame_name": "kare00244",
+      "objects": []
+    },
+    {
+      "frame_index": 269,
+      "frame_name": "kare00269",
+      "objects": []
+    },
+    {
+      "frame_index": 293,
+      "frame_name": "kare00293",
+      "objects": []
+    },
+    {
+      "frame_index": 318,
+      "frame_name": "kare00318",
+      "objects": []
+    },
+    {
+      "frame_index": 342,
+      "frame_name": "kare00342",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            708.4,
+            395.4,
+            746.4,
+            421.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 367,
+      "frame_name": "kare00367",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            545.5,
+            425.2,
+            602.6,
+            471.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 391,
+      "frame_name": "kare00391",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            193.7,
+            450.2,
+            354.9,
+            541.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 416,
+      "frame_name": "kare00416",
+      "objects": []
+    },
+    {
+      "frame_index": 440,
+      "frame_name": "kare00440",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            86.4,
+            426.3,
+            183.1,
+            497.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 465,
+      "frame_name": "kare00465",
+      "objects": [
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            176.6,
+            419.6,
+            198.0,
+            457.1
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 489,
+      "frame_name": "kare00489",
+      "objects": [
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            0.1,
+            358.7,
+            48.0,
+            536.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 513,
+      "frame_name": "kare00513",
+      "objects": []
+    },
+    {
+      "frame_index": 538,
+      "frame_name": "kare00538",
+      "objects": []
+    },
+    {
+      "frame_index": 562,
+      "frame_name": "kare00562",
+      "objects": []
+    },
+    {
+      "frame_index": 587,
+      "frame_name": "kare00587",
+      "objects": []
+    },
+    {
+      "frame_index": 611,
+      "frame_name": "kare00611",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            665.3,
+            420.9,
+            710.2,
+            448.2
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 636,
+      "frame_name": "kare00636",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            580.8,
+            400.4,
+            655.5,
+            446.5
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            692.8,
+            395.8,
+            755.6,
+            426.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 660,
+      "frame_name": "kare00660",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            244.1,
+            402.3,
+            494.3,
+            551.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            613.8,
+            398.6,
+            681.5,
+            449.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            678.3,
+            399.0,
+            720.8,
+            433.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 685,
+      "frame_name": "kare00685",
+      "objects": []
+    },
+    {
+      "frame_index": 709,
+      "frame_name": "kare00709",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            621.9,
+            409.8,
+            667.0,
+            454.1
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 733,
+      "frame_name": "kare00733",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            382.9,
+            372.2,
+            516.8,
+            487.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 758,
+      "frame_name": "kare00758",
+      "objects": []
+    },
+    {
+      "frame_index": 782,
+      "frame_name": "kare00782",
+      "objects": []
+    },
+    {
+      "frame_index": 807,
+      "frame_name": "kare00807",
+      "objects": []
+    },
+    {
+      "frame_index": 831,
+      "frame_name": "kare00831",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            712.2,
+            419.4,
+            768.4,
+            453.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 856,
+      "frame_name": "kare00856",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            446.2,
+            414.5,
+            575.9,
+            494.7
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 880,
+      "frame_name": "kare00880",
+      "objects": []
+    },
+    {
+      "frame_index": 905,
+      "frame_name": "kare00905",
+      "objects": []
+    },
+    {
+      "frame_index": 929,
+      "frame_name": "kare00929",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            620.4,
+            412.3,
+            744.0,
+            458.9
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 954,
+      "frame_name": "kare00954",
+      "objects": [
+        {
+          "class_name": "car",
+          "bbox_xyxy": [
+            0.5,
+            443.5,
+            439.2,
+            637.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            621.3,
+            431.8,
+            707.7,
+            490.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 978,
+      "frame_name": "kare00978",
+      "objects": []
+    },
+    {
+      "frame_index": 1002,
+      "frame_name": "kare01002",
+      "objects": []
+    },
+    {
+      "frame_index": 1027,
+      "frame_name": "kare01027",
+      "objects": []
+    },
+    {
+      "frame_index": 1051,
+      "frame_name": "kare01051",
+      "objects": []
+    },
+    {
+      "frame_index": 1076,
+      "frame_name": "kare01076",
+      "objects": []
+    },
+    {
+      "frame_index": 1100,
+      "frame_name": "kare01100",
+      "objects": []
+    },
+    {
+      "frame_index": 1125,
+      "frame_name": "kare01125",
+      "objects": [
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            566.1,
+            435.5,
+            629.0,
+            512.2
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            595.3,
+            410.1,
+            634.0,
+            490.4
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1149,
+      "frame_name": "kare01149",
+      "objects": [
+        {
+          "class_name": "motorcycle",
+          "bbox_xyxy": [
+            530.0,
+            448.0,
+            562.0,
+            492.0
+          ],
+          "in_own_lane": false
+        },
+        {
+          "class_name": "person",
+          "bbox_xyxy": [
+            524.0,
+            424.0,
+            560.0,
+            474.0
+          ],
+          "in_own_lane": false
+        }
+      ]
+    },
+    {
+      "frame_index": 1174,
+      "frame_name": "kare01174",
+      "objects": []
+    },
+    {
+      "frame_index": 1198,
+      "frame_name": "kare01198",
+      "objects": []
+    }
+  ]
+}
