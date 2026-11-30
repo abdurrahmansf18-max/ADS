@@ -301,7 +301,7 @@ class PipelineRun:
                 ok, frame = capture.read()
                 if not ok:
                     break
-                output, result = pipeline.process_frame(frame)
+                output, result = pipeline.process_frame(frame, dt=1.0 / self.video_fps)
                 if writer is None:
                     writer = H264Writer(self.video_path, output.shape[1], output.shape[0], self.video_fps)
                 writer.write(output)
@@ -352,8 +352,10 @@ class PipelineRun:
         main = load_main()
         frame = pd.DataFrame(self.rows, columns=main.CSV_COLUMNS)
         frame.insert(0, "zaman_sn", np.round(np.arange(len(frame)) / self.video_fps, 2))
-        for column in ("serit_genisligi_m", "sapma_m", "egrilik_r_m", "en_yakin_engel_m"):
-            frame[column] = pd.to_numeric(frame[column], errors="coerce")
+        for column in ("serit_genisligi_m", "sapma_m", "egrilik_r_m", "en_yakin_engel_m",
+                       "en_yakin_yaklasma_mps", "en_yakin_ttc_s"):
+            if column in frame:
+                frame[column] = pd.to_numeric(frame[column], errors="coerce")
         frame["risk_duzeyi"] = frame["risk"].map(RISK_LEVEL).fillna(0).astype(int)
         return frame
 

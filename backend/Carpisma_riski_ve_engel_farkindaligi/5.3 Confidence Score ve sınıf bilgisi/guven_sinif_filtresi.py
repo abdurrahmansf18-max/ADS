@@ -64,7 +64,7 @@ VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".m4v"}
 REQUIRED_KEYS = ("frame", "det_frame", "class_id", "class_name", "confidence", "image_size")
 # Tespit başına olan alanlar (5.1 ve 5.2 biçimleri): hepsi aynı maskeyle süzülür.
 DETECTION_KEYS = ("det_frame", "boxes", "xyxy", "xywh", "xyxyn", "xywhn", "bottom_center", "area",
-                  "truncated", "bottom_truncated", "class_id", "class_name", "confidence")
+                  "truncated", "bottom_truncated", "class_id", "class_name", "confidence", "track_id")
 
 
 class InputError(Exception):

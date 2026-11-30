@@ -106,6 +106,7 @@ NAME_OVERRIDES = {                  # "…'yı kapat" biçimindeki bayraklar: de
     ("4.3", "pair_filter"): "Çift kenar filtresi (gölge sınırlarını atar)",
     ("5.5", "lane_width_fallback"): "Tek şerit varken genişlikten tahmin",
     ("main", "obstacles"): "Engel hattı (5.1–5.5)",
+    ("main", "track_obstacles"): "Engel takibi ve TTC (5.1/5.5)",
     ("2.1", "white_l_range"): "Beyaz: HLS-L aralığı",            # Tek işlem'deki ayarlanabilir adlarla aynı
     ("2.1", "white_s_range"): "Beyaz: HLS-S aralığı (kanal S seçilirse)",
     ("2.1", "yellow_b_range"): "Sarı: LAB-B aralığı",
@@ -332,7 +333,8 @@ PIPELINE_SETTINGS = (
     ("5.2", ("edge_margin",), {"edge_margin": "EDGE_MARGIN_PX"}, {}, True),
     ("5.3", ("conf", "classes", "class_conf"),
      {"conf": "CONF_THRESHOLD", "classes": "CLASSES", "class_conf": "CLASS_CONF"}, {}, True),
-    ("5.5", ("red_m", "yellow_m", "offset_m", "lane_width_fallback"), {}, {}, True),
+    ("5.5", ("red_m", "yellow_m", "red_ttc_s", "yellow_ttc_s", "min_approach", "offset_m",
+             "lane_width_fallback"), {}, {}, True),
 )
 PIPELINE_NOTES = {
     ("4.3", "blur"): "Ana hat bulanıklaştırmayı 4.1'de bir kez yapar; 4.3 kendisi yapmaz.",

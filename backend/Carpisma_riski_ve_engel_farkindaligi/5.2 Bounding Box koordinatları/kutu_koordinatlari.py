@@ -291,6 +291,13 @@ def run(args):
         print(f"  ... ({m - 8} kutu daha)")
 
     out_path = args.out_dir / f"{stem}_kutular.npz"
+    extra = {}
+    if "class_names" in det:
+        extra["class_names"] = np.asarray(det["class_names"], dtype=np.str_)
+    if "track_id" in det:
+        extra["track_id"] = np.asarray(det["track_id"], dtype=np.int64)
+    if "fps" in det:
+        extra["fps"] = np.float64(det["fps"])
     try:
         np.savez(out_path, frame=np.asarray(det["frame"], dtype=np.str_),
                  det_frame=np.asarray(det["det_frame"], dtype=np.int64),
@@ -298,9 +305,7 @@ def run(args):
                  class_name=np.asarray(det["class_name"], dtype=np.str_),
                  confidence=np.asarray(det["confidence"], dtype=np.float32), **coords,
                  image_size=np.array(det["image_size"], dtype=np.int64),
-                 undistorted=np.bool_(det["undistorted"]),
-                 **({"class_names": np.asarray(det["class_names"], dtype=np.str_)}
-                    if "class_names" in det else {}))
+                 undistorted=np.bool_(det["undistorted"]), **extra)
         print(f"Kaydedildi: {out_path}")
         if args.csv:
             csv_path = args.out_dir / f"{stem}_kutular.csv"

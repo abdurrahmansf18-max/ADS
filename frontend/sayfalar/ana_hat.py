@@ -131,8 +131,9 @@ def results_view(run: "servis.PipelineRun", notes: kart.Notes) -> None:
     ]
     if run.settings.obstacles:
         items.append(("Riskli kare", f"{risks['kirmizi'] + risks['sari']}",
-                      f"Şeritte yakın engel olan kareler: kırmızı (< {limits.red_m:g} m) {risks['kirmizi']}, "
-                      f"sarı (< {limits.yellow_m:g} m) {risks['sari']}."))
+                      f"Şeritte yakın veya hızlı yaklaşan engel olan kareler: kırmızı (< {limits.red_m:g} m veya "
+                      f"TTC ≤ {limits.red_ttc_s:g} sn) {risks['kirmizi']}, sarı (< {limits.yellow_m:g} m veya "
+                      f"TTC ≤ {limits.yellow_ttc_s:g} sn) {risks['sari']}."))
     else:
         items.append(("Şerit genişliği", _fmt(summary["width"], "{:.2f} m"), width_help))
     sonuc.metric_cards(items, columns=4)

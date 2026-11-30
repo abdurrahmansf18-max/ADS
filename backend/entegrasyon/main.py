@@ -98,8 +98,11 @@ CURVATURE_STRAIGHT_R_M = 1000.0
 LANE_WIDTH_RANGE_M = None
 LANE_WIDTH_TOLERANCE = 0.20
 
-# Engel hattı (5.1–5.5): YOLO ile tespit, şeritle ilişkilendirme, mesafe ve risk.
+# Engel hattı (5.1–5.5): YOLO ile tespit + çoklu nesne takibi, şeritle ilişkilendirme, mesafe, TTC ve risk.
 OBSTACLES = True
+# [V2] Çoklu nesne takibi (ByteTrack / BoT-SORT): yaklaşma hızı ve TTC hesabı için kalıcı takip kimliği üretir.
+TRACK_OBSTACLES = True
+TRACKER = "bytetrack.yaml"
 MODEL_PATH = DATA_DIR / "hazir_veri" / "yolo_modeli" / "yolo11n.pt"
 # NMS IoU eşiği (5.4'ün analiziyle seçilir; ultralytics varsayılanı 0.7).
 YOLO_IOU = 0.7
@@ -132,7 +135,7 @@ OFFSET_ASCII = {"sağa": "saga", "sola": "sola", "ortada": "ortada"}
 CURVE_ASCII = {"sag": "saga viraj", "sol": "sola viraj", "duz": "duz yol", "belirsiz": "belirsiz", "yok": "-"}
 CSV_COLUMNS = ["kare", "durum", "neden", "sol_piksel", "sag_piksel", "serit_genisligi_m", "sapma_m", "yon",
                "cikis_uyarisi", "egrilik_r_m", "viraj_yonu", "viraj_sinifi", "engel_sayisi", "seritteki_engel",
-               "en_yakin_engel_m", "risk"]
+               "en_yakin_engel_m", "risk", "en_yakin_takip_id", "en_yakin_yaklasma_mps", "en_yakin_ttc_s"]
 
 
 @dataclass
@@ -171,7 +174,8 @@ class LanePipeline:
     def __init__(self, calibration_path, perspective_path, scale_path, smooth_frames=SMOOTH_FRAMES,
                  lane_width_range_m=LANE_WIDTH_RANGE_M, combine_mode=COMBINE_MODE, blur_target=BLUR_TARGET,
                  obstacles=OBSTACLES, model_path=MODEL_PATH, yolo_iou=YOLO_IOU, yolo_device=YOLO_DEVICE,
-                 prior_search=USE_PRIOR_SEARCH, curvature_ratio_max=CURVATURE_RATIO_MAX):
+                 prior_search=USE_PRIOR_SEARCH, curvature_ratio_max=CURVATURE_RATIO_MAX,
+                 track_obstacles=TRACK_OBSTACLES, tracker=TRACKER):
         if combine_mode not in ("or", "and"):
             raise ValueError(f"Birleştirme modu or ya da and olmalı, verilen: {combine_mode}")
         needed = REQUIREMENTS + (OBSTACLE_REQUIREMENTS if obstacles else ())
@@ -214,14 +218,18 @@ class LanePipeline:
         self.debug_views = None
         self.obstacles = obstacles
         if obstacles:
-            self._init_obstacles(perspective_path, scale_path, model_path, yolo_iou, yolo_device)
+            self._init_obstacles(perspective_path, scale_path, model_path, yolo_iou, yolo_device,
+                                 track_obstacles, tracker)
 
-    def _init_obstacles(self, perspective_path, scale_path, model_path, yolo_iou, yolo_device):
-        """5.1 modeli ve 5.5'in yükleyicileri bir kez kurulur."""
+    def _init_obstacles(self, perspective_path, scale_path, model_path, yolo_iou, yolo_device,
+                        track_obstacles=TRACK_OBSTACLES, tracker=TRACKER):
+        """5.1 modeli, takipçi ve 5.5'in yükleyicileri bir kez kurulur."""
         # Konteyner kullanıcısının ev klasörü yazılamaz; ultralytics ayarlarını geçici klasöre yazsın.
         os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/Ultralytics")
         self.args51 = moduller.default_args("5.1")
         self.args51.model, self.args51.iou = Path(model_path), float(yolo_iou)
+        self.args51.tracker = str(tracker)
+        self.track_obstacles = bool(track_obstacles)
         self.args55 = moduller.default_args("5.5")
         try:
             self.model = self.m["5.1"].load_model(self.args51)                          # 5.1 (ultralytics)
@@ -236,28 +244,40 @@ class LanePipeline:
             raise ValueError("5.5'in perspektif boyutları ana hatla aynı olmalı.")
         filters = self.m["5.3"]
         self.keep_classes, self.class_conf = set(filters.CLASSES), dict(filters.CLASS_CONF)
+        self.track_classes = sorted(self.keep_classes)
         self.conf_threshold = filters.CONF_THRESHOLD
+        self.approach_tracker = self.m["5.5"].ApproachTracker(min_approach_mps=self.args55.min_approach)
 
-    def _detect_obstacles(self, undistorted, lane_fits):
-        """5.1 tespit -> 5.3 filtre -> 5.2 alt-orta nokta -> 5.5 şeritte mi + mesafe + risk."""
+    def _detect_obstacles(self, undistorted, lane_fits, dt=1.0 / 25.0):
+        """5.1 tespit/takip -> 5.3 filtre -> 5.2 alt-orta nokta -> 5.5 şeritte mi + mesafe + yaklaşma/TTC + risk."""
         try:
-            boxes, classes, confidences = self.m["5.1"].detect(self.model, undistorted, self.args51, None)  # 5.1
+            if self.track_obstacles:
+                boxes, classes, confidences, track_ids = self.m["5.1"].track(
+                    self.model, undistorted, self.args51, self.track_classes, persist=True)        # 5.1 (takip)
+            else:
+                boxes, classes, confidences = self.m["5.1"].detect(self.model, undistorted, self.args51, None)
+                track_ids = np.full(len(boxes), -1, dtype=np.int64)
         except Exception as exc:
             raise ValueError(f"YOLO tespiti başarısız: {exc}") from exc
         keep, _, _ = self.m["5.3"].filter_mask(confidences, classes, self.conf_threshold,
-                                               self.keep_classes, self.class_conf)         # 5.3
-        boxes, classes, confidences = boxes[keep], classes[keep], confidences[keep]
+                                               self.keep_classes, self.class_conf)                 # 5.3
+        boxes, classes, confidences, track_ids = boxes[keep], classes[keep], confidences[keep], track_ids[keep]
         if len(boxes) == 0:
+            self.approach_tracker.step((), (), dt)
             return ()
-        coords = self.m["5.2"].box_coordinates(boxes, self.size, self.m["5.2"].EDGE_MARGIN_PX)  # 5.2
+        coords = self.m["5.2"].box_coordinates(boxes, self.size, self.m["5.2"].EDGE_MARGIN_PX)     # 5.2
         detections = {"bottom_center": coords["bottom_center"], "xyxy": coords["xyxy"],
-                      "det_frame": np.zeros(len(boxes), np.int64), "bottom_truncated": coords["bottom_truncated"]}
+                      "det_frame": np.zeros(len(boxes), np.int64), "bottom_truncated": coords["bottom_truncated"],
+                      "track_id": track_ids}
         lanes = {0: lane_fits} if lane_fits is not None else {}
-        relation = self.m["5.5"].relate(detections, lanes, self.birdseye, self.scale55, self.args55)  # 5.5
+        relation = self.m["5.5"].relate(detections, lanes, self.birdseye, self.scale55, self.args55,
+                                        tracker=self.approach_tracker, dt=dt)                      # 5.5
         return tuple(
             {"box": coords["xyxy"][i], "class_name": self.model.names[int(classes[i])],
-             "confidence": float(confidences[i]), "status": str(relation["status"][i]),
-             "distance_m": float(relation["distance_m"][i]), "risk": str(relation["risk"][i]),
+             "confidence": float(confidences[i]), "track_id": int(track_ids[i]),
+             "status": str(relation["status"][i]), "distance_m": float(relation["distance_m"][i]),
+             "approach_speed_mps": float(relation["approach_speed_mps"][i]),
+             "ttc_s": float(relation["ttc_s"][i]), "risk": str(relation["risk"][i]),
              "reliable": bool(relation["distance_reliable"][i])}
             for i in range(len(boxes)))
 
@@ -266,8 +286,11 @@ class LanePipeline:
         self.history.clear()
         self.misses = 0
         self.prev_fits = None
+        if self.obstacles:
+            self.approach_tracker.reset()
+            self.m["5.1"].reset_tracker(self.model)
 
-    def process_frame(self, frame: np.ndarray) -> tuple[np.ndarray, FrameResult]:
+    def process_frame(self, frame: np.ndarray, dt: float | None = None) -> tuple[np.ndarray, FrameResult]:
         undistorted = self.undistorter.undistort(frame)                                    # 1.1
         mask = self._mask(undistorted)                                                     # 4.1–4.4
         birds_eye_mask = self.perspective.warp(mask)                                       # 1.2 (M)
@@ -297,7 +320,8 @@ class LanePipeline:
                          np.mean([f[1] for f in self.history], axis=0))
             self._measure(*lane_fits, result)                                              # 2.5, 3.3, 3.1
         if self.obstacles:
-            result.obstacles = self._detect_obstacles(undistorted, lane_fits)              # 5.1–5.5
+            frame_dt = (1.0 / float(self.args55.fps)) if dt is None else float(dt)
+            result.obstacles = self._detect_obstacles(undistorted, lane_fits, dt=frame_dt)         # 5.1–5.5
 
         if lane_fits is None:
             output = undistorted.copy()
@@ -435,9 +459,13 @@ class LanePipeline:
             x1, y1, x2, y2 = (int(round(v)) for v in obstacle["box"])
             color = OBSTACLE_COLORS.get(obstacle["status"], OTHER_OBSTACLE_COLOR)
             cv2.rectangle(output, (x1, y1), (x2, y2), color, thickness=max(round(3 * scale), 2))
-            label = obstacle["class_name"]
+            tid = obstacle.get("track_id", -1)
+            label = (f"#{tid} " if tid >= 0 else "") + obstacle["class_name"]
             if np.isfinite(obstacle["distance_m"]):
                 label += f" {obstacle['distance_m']:.0f} m"
+            ttc = obstacle.get("ttc_s", float("nan"))
+            if obstacle["status"] == "seritte" and np.isfinite(ttc):
+                label += f" TTC {ttc:.1f}s"
             cv2.putText(output, label, (x1, max(y1 - 8, 18)), cv2.FONT_HERSHEY_SIMPLEX, 0.7 * scale, color,
                         thickness=max(round(2 * scale), 1), lineType=cv2.LINE_AA)
         nearest = result.nearest_in_lane()
@@ -447,8 +475,10 @@ class LanePipeline:
         if nearest is None:
             return (f"Engel: seritte yok ({len(result.obstacles)} nesne)", TEXT_COLOR)
         risk_color = {"kirmizi": WARNING_COLOR, "sari": (0, 220, 255)}.get(nearest["risk"], (0, 200, 0))
-        return (f"Engel: seritte {nearest['class_name']} {nearest['distance_m']:.0f} m (risk: {nearest['risk']})",
-                risk_color)
+        id_txt = f" #{nearest['track_id']}" if nearest.get("track_id", -1) >= 0 else ""
+        ttc_txt = f", TTC {nearest['ttc_s']:.1f} s" if np.isfinite(nearest.get("ttc_s", float("nan"))) else ""
+        return (f"Engel: seritte {nearest['class_name']}{id_txt} {nearest['distance_m']:.1f} m{ttc_txt} "
+                f"(risk: {nearest['risk']})", risk_color)
 
     def _draw_lane(self, undistorted, left, right, result):
         """Doküman: şerit alanını yeşil boya, Minv ile orijinale taşı, addWeighted ile bindir, yaz."""
@@ -518,6 +548,9 @@ def finish_frame(frame, output, pipeline, args):
 
 def result_row(name, result):
     offset, nearest = result.offset, result.nearest_in_lane()
+    tid = -1 if nearest is None else nearest.get("track_id", -1)
+    spd = float("nan") if nearest is None else nearest.get("approach_speed_mps", float("nan"))
+    ttc = float("nan") if nearest is None else nearest.get("ttc_s", float("nan"))
     return [
         name, result.status, result.reason, result.left_count, result.right_count,
         "" if np.isnan(result.lane_width_m) else f"{result.lane_width_m:.3f}",
@@ -528,6 +561,9 @@ def result_row(name, result):
         result.curve_direction, result.curve_class, len(result.obstacles),
         sum(o["status"] == "seritte" for o in result.obstacles),
         "" if nearest is None else f"{nearest['distance_m']:.1f}", "" if nearest is None else nearest["risk"],
+        "" if tid < 0 else tid,
+        "" if not np.isfinite(spd) else f"{spd:.2f}",
+        "" if not np.isfinite(ttc) else f"{ttc:.2f}",
     ]
 
 
@@ -560,7 +596,7 @@ def process_video(pipeline, path, args):
             if not ok:
                 break
             start = time.perf_counter()
-            output, result = pipeline.process_frame(frame)
+            output, result = pipeline.process_frame(frame, dt=1.0 / fps)
             busy += time.perf_counter() - start
             output = finish_frame(frame, output, pipeline, args)
             if writer is None:
@@ -640,9 +676,13 @@ def print_summary(name, results, busy, video_path, csv_path):
     if any(r.obstacles for r in results):
         nearest = [r.nearest_in_lane() for r in results]
         risks = Counter(n["risk"] for n in nearest if n is not None)
+        tracked_ids = {o["track_id"] for r in results for o in r.obstacles if o.get("track_id", -1) >= 0}
+        ttcs = [n["ttc_s"] for n in nearest if n is not None and np.isfinite(n.get("ttc_s", float("nan")))]
+        track_part = f" | takip edilen tekil nesne {len(tracked_ids)}" if tracked_ids else ""
+        ttc_part = f" | en küçük şeritte TTC {min(ttcs):.1f} sn" if ttcs else ""
         print(f"  Engel: {sum(len(r.obstacles) for r in results)} tespit, şeritte engel olan kare "
               f"{sum(n is not None for n in nearest)} | risk kırmızı {risks['kirmizi']}, sarı {risks['sari']}, "
-              f"yeşil {risks['yesil']} kare")
+              f"yeşil {risks['yesil']} kare{track_part}{ttc_part}")
     reasons = Counter(r.reason.split(" (")[0].split(":")[0] for r in results if r.reason)
     for reason, count in reasons.most_common(3):
         print(f"  Reddedilme nedeni: {reason} ({count} kare)")
@@ -661,6 +701,10 @@ def parse_args():
                         help=f"4.1 bulanıklaştırmasının uygulandığı dal (varsayılan: {BLUR_TARGET})")
     parser.add_argument("--no-obstacles", dest="obstacles", action="store_false", default=OBSTACLES,
                         help="Engel hattını (5.1–5.5) kapat")
+    parser.add_argument("--no-track", dest="track_obstacles", action="store_false", default=TRACK_OBSTACLES,
+                        help="[V2] Engel takibini ve TTC hesabını kapat (yalnız mesafe riski)")
+    parser.add_argument("--tracker", default=TRACKER,
+                        help=f"[V2] Ultralytics takip yapılandırması (varsayılan: {TRACKER})")
     parser.add_argument("--model", type=Path, default=MODEL_PATH, help=f"YOLO ağırlıkları (varsayılan: {MODEL_PATH})")
     parser.add_argument("--iou", type=float, default=YOLO_IOU, help=f"NMS IoU eşiği, 5.4 (varsayılan: {YOLO_IOU})")
     parser.add_argument("--device", default=YOLO_DEVICE,
@@ -707,11 +751,13 @@ def main():
                                 lane_width_range_m=args.lane_width_range, combine_mode=args.combine,
                                 blur_target=args.blur_target, obstacles=args.obstacles, model_path=args.model,
                                 yolo_iou=args.iou, yolo_device=args.device, prior_search=args.prior_search,
-                                curvature_ratio_max=args.curv_ratio)
+                                curvature_ratio_max=args.curv_ratio, track_obstacles=args.track_obstacles,
+                                tracker=args.tracker)
         low, high = pipeline.lane_width_range_m
         print(f"Kabul edilen şerit genişliği: {low:.2f}–{high:.2f} m")
         if pipeline.obstacles:
-            print(f"YOLO cihazı: {pipeline.m['5.1'].device_label(pipeline.args51.device)}")
+            takip_str = pipeline.args51.tracker if pipeline.track_obstacles else "kapalı"
+            print(f"YOLO cihazı: {pipeline.m['5.1'].device_label(pipeline.args51.device)} | takip: {takip_str}")
         args.output.mkdir(parents=True, exist_ok=True)
         if args.input.is_dir():
             process_images(pipeline, paths, args)
