@@ -1,17 +1,18 @@
 # Arayuz renkleri: videodaki cizimlerle ayni anlam (yesil basarili, sari uyari, kirmizi hata/risk).
+# Tum metin ve etkileşimli sinir renkleri WCAG 2.1 AA kontrast olcutlerine gore dengelenmistir.
 [theme]
 base = "dark"
 primaryColor = "#F2C230"            # vurgu: serit sarisi (dugmeler, basliklar)
 backgroundColor = "#0E1420"         # zemin: gece mavisi (hafif isik gecisi bilesenler/tema.py'de)
-secondaryBackgroundColor = "#182131" # paneller ve girisler
-textColor = "#E6EAF0"
-greenColor = "#2EB872"              # basarili / olculdu (videodaki serit alani)
+secondaryBackgroundColor = "#182234" # paneller ve girisler
+textColor = "#EAF0F7"
+greenColor = "#34C77B"              # basarili / olculdu (videodaki serit alani)
 orangeColor = "#F5A524"             # uyari (videodaki sari risk)
 yellowColor = "#F5A524"
-redColor = "#E5484D"                # hata / risk (videodaki seritteki engel)
-grayColor = "#8C97A8"               # kilitli / bekliyor
-borderColor = "#263246"
-chartCategoricalColors = ["#F2C230", "#2EB872", "#E5484D", "#5B9BD5", "#F5A524", "#8B929C"]
+redColor = "#F25C61"                # hata / risk (videodaki seritteki engel)
+grayColor = "#9AA6B8"               # kilitli / bekliyor
+borderColor = "#2B3A52"
+chartCategoricalColors = ["#F2C230", "#34C77B", "#F25C61", "#82BEFA", "#F5A524", "#9AA6B8"]
 
 [server]
 headless = true

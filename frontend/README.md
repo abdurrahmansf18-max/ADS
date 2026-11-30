@@ -92,7 +92,8 @@ Kurallar:
 | `.ads-step` | liste ve grup başlıkları (yan menü, adım şeridi, sabit ayar grupları) |
 | `[class*="st-key-ads_not_"]` | mor "?" açıklama düğmesi |
 | `.ads-terminal`, `.ads-cmd`, `.ads-error`, `.ads-warning` | terminal kutusu, komut, HATA ve UYARI satırları |
-| `.ads-lock` | kilit kutusundaki neden yazısı |
+| `[class*="st-key-ads_kilit_"]`, `.ads-lock` | kilit kutusu ve neden yazısı (`bilesenler/kilit.py`) |
+| `[class*="st-key-ku_adim_"]`, `[class*="st-key-ti_sec_"]` | Kurulum adım şeridi ve Tek işlem menü düğmeleri (sola hizalı) |
 
 ## Geliştirirken
 

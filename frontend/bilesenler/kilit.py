@@ -12,7 +12,7 @@ from katalog import SELECTED_OPERATION, Lock  # noqa: F401  (sayfalar Lock'u bur
 
 def show_locks(locks: list[Lock], key: str, title: str = "Önce çalıştır") -> None:
     """Kilit kutusu: neyin eksik olduğu ve o işleme götüren düğmeler."""
-    with st.container(border=True):
+    with st.container(border=True, key=f"ads_kilit_{key}"):
         st.markdown(f"🔒 **Kilitli** — {title}: " + ", ".join(f"**{lock.label}**" for lock in locks))
         for i, lock in enumerate(locks):
             text, button = st.columns([4, 1], vertical_alignment="center")
