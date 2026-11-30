@@ -1,18 +1,18 @@
-# Arayuz renkleri: videodaki cizimlerle ayni anlam (yesil basarili, sari uyari, kirmizi hata/risk).
-# Tum metin ve etkileşimli sinir renkleri WCAG 2.1 AA kontrast olcutlerine gore dengelenmistir.
+# Arayuz renkleri: projeksiyon ve gun isigi icin yuksek kontrastli acik tema (WCAG 2.1 AA+).
+# Durum renkleri videodaki cizimlerle ayni anlamdadir (yesil basarili, kehribar uyari, kirmizi hata/risk).
 [theme]
-base = "dark"
-primaryColor = "#F2C230"            # vurgu: serit sarisi (dugmeler, basliklar)
-backgroundColor = "#0E1420"         # zemin: gece mavisi (hafif isik gecisi bilesenler/tema.py'de)
-secondaryBackgroundColor = "#182234" # paneller ve girisler
-textColor = "#EAF0F7"
-greenColor = "#34C77B"              # basarili / olculdu (videodaki serit alani)
-orangeColor = "#F5A524"             # uyari (videodaki sari risk)
-yellowColor = "#F5A524"
-redColor = "#F25C61"                # hata / risk (videodaki seritteki engel)
-grayColor = "#9AA6B8"               # kilitli / bekliyor
-borderColor = "#2B3A52"
-chartCategoricalColors = ["#F2C230", "#34C77B", "#F25C61", "#82BEFA", "#F5A524", "#9AA6B8"]
+base = "light"
+primaryColor = "#1D4ED8"             # vurgu: otoyol laciverti (projeksiyonda yuksek kontrast)
+backgroundColor = "#F4F6FA"          # ana zemin: yumusak acik gri-mavi
+secondaryBackgroundColor = "#EBEEF5" # yan menu ve ikincil paneller
+textColor = "#0F172A"                # ana metin: koyu arduvaz
+greenColor = "#15803D"               # basarili / olculdu
+orangeColor = "#B45309"              # uyari / sari risk
+yellowColor = "#B45309"
+redColor = "#C81E1E"                 # hata / yuksek risk
+grayColor = "#475569"                # kilitli / ikincil metin
+borderColor = "#CBD5E1"
+chartCategoricalColors = ["#1D4ED8", "#15803D", "#C81E1E", "#B45309", "#0369A1", "#475569"]
 
 [server]
 headless = true

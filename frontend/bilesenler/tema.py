@@ -1,35 +1,33 @@
 """
-Arayüz — tema: tasarım tokenları, renkler, durum simgeleri ve CSS stili.
+Arayüz — tema: projeksiyon uyumlu açık tema tokenları, durum simgeleri ve CSS stili.
 
-Renkler videodaki çizimlerle aynı anlamı taşır: yeşil başarılı, sarı uyarı, kırmızı hata ya da risk,
+Renkler videodaki çizimlerle aynı anlamı taşır: yeşil başarılı, kehribar uyarı, kırmızı hata ya da risk,
 gri kilitli. Renk hiçbir yerde tek başına bilgi taşımaz; yanında her zaman simge ve yazı vardır.
-Tüm metin ve etkileşimli sınır çiftleri WCAG 2.1 AA kontrast ölçütlerini (>= 4.5:1 metin, >= 3:1 sınır)
-karşılayacak biçimde tek bir token tablosundan (COLORS -> :root CSS değişkenleri) yönetilir.
-Ana renkler .streamlit/config.toml'da; burada gece otoyolu zemini, kart derinliği, yan menü, metrik
-kartları, kilit kutusu, terminal ve erişilebilir odak göstergelerinin stili tanımlıdır.
+Tüm metin ve etkileşimli sınır çiftleri projeksiyonda ve aydınlık sınıflarda net okunacak biçimde
+WCAG 2.1 AA+ kontrast ölçütlerine göre tek token tablosundan (COLORS -> :root CSS değişkenleri) yönetilir.
+Soru işareti (?) ipucu simgeleri arayüzü sade tutmak için gizlenmiştir.
 """
 
 import streamlit as st
 
 COLORS = {
-    "background": "#0E1420",      # gece mavisi (gece otoyolu zemini)
-    "panel": "#182234",           # paneller, metrikler ve girişler
-    "card": "#131C2B",            # ana işlem kartı
-    "sidebar": "#0A101A",         # yan menü (bir ton koyu)
-    "terminal": "#090E16",        # terminal çıktı kutusu
-    "accent": "#F2C230",          # şerit sarısı (ana vurgu)
-    "accent_hover": "#F8D158",    # ana vurgu üzerine gelince
-    "success": "#34C77B",         # videodaki şerit alanı (başarılı)
-    "warning": "#F5A524",         # videodaki sarı risk (uyarı)
-    "error": "#F25C61",           # videodaki şeritteki engel (WCAG AA >= 4.5:1)
-    "muted": "#9AA6B8",           # ikincil yazı / kilitli / bekliyor
-    "text": "#EAF0F7",            # ana metin
-    "text_strong": "#FFFFFF",     # kart başlığı
-    "border": "#2B3A52",          # yüzey ayırıcı çizgi
-    "border_strong": "#566E91",   # etkileşimli/hover sınırı (WCAG 1.4.11 >= 3:1)
-    "group": "#82BEFA",           # liste ve şerit grup başlıkları
-    "help": "#B297FF",            # açıklama düğmesi (?)
-    "help_hover": "#C8B3FF",      # açıklama düğmesi üzerine gelince
+    "background": "#F4F6FA",      # yumuşak açık zemin (projeksiyonda göz yormaz)
+    "panel": "#F8FAFC",           # metrik kartları ve iç paneller
+    "card": "#FFFFFF",            # ana işlem kartı (yüksek okunurluk)
+    "sidebar": "#EBEEF5",         # yan menü (net katman ayrımı)
+    "terminal": "#F1F5F9",        # açık terminal çıktı kutusu
+    "accent": "#1D4ED8",          # otoyol laciverti (ana vurgu, WCAG AA >= 6.1:1)
+    "accent_hover": "#1E40AF",    # ana vurgu üzerine gelince
+    "on_accent": "#FFFFFF",       # ana vurgu üzerindeki yazı
+    "success": "#15803D",         # başarılı / şerit alanı
+    "warning": "#B45309",         # uyarı / sarı risk
+    "error": "#C81E1E",           # hata / kırmızı risk
+    "muted": "#475569",           # ikincil yazı / kilitli / bekliyor
+    "text": "#0F172A",            # ana metin
+    "text_strong": "#0B1220",     # güçlü başlık metni
+    "border": "#CBD5E1",          # yüzey ayırıcı çizgi
+    "border_strong": "#64748B",   # etkileşimli/hover sınırı (WCAG 1.4.11 >= 4.4:1)
+    "group": "#1E40AF",           # liste ve şerit grup başlıkları
 }
 
 # Durum -> (simge, yazı, st.badge rengi)
@@ -56,6 +54,7 @@ _CSS = f"""
     --ads-terminal: {COLORS['terminal']};
     --ads-accent: {COLORS['accent']};
     --ads-accent-hover: {COLORS['accent_hover']};
+    --ads-on-accent: {COLORS['on_accent']};
     --ads-success: {COLORS['success']};
     --ads-warning: {COLORS['warning']};
     --ads-error: {COLORS['error']};
@@ -65,33 +64,31 @@ _CSS = f"""
     --ads-border: {COLORS['border']};
     --ads-border-strong: {COLORS['border_strong']};
     --ads-group: {COLORS['group']};
-    --ads-help: {COLORS['help']};
-    --ads-help-hover: {COLORS['help_hover']};
     --ads-radius-sm: 8px;
     --ads-radius-md: 10px;
     --ads-radius-lg: 14px;
-    --ads-shadow-card: 0 12px 30px rgba(4, 8, 16, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    --ads-shadow-metric: 0 4px 12px rgba(4, 8, 16, 0.24);
+    --ads-shadow-card: 0 6px 22px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
+    --ads-shadow-metric: 0 2px 6px rgba(15, 23, 42, 0.04);
     --ads-ease: 150ms ease;
 }}
 
-/* Zemin: gece otoyolu — sol üstte hafif sarı (far), sağ üstte hafif mavi (sokak lambası) ışık. */
+/* Zemin: projeksiyonda parlamayan temiz açık zemin ve çok hafif üst derinlik. */
 [data-testid="stAppViewContainer"] {{
     background:
-        radial-gradient(1100px 520px at 8% -10%, rgba(242, 194, 48, 0.075), transparent 60%),
-        radial-gradient(920px 600px at 104% -6%, rgba(130, 190, 250, 0.095), transparent 56%),
+        radial-gradient(1100px 460px at 8% -12%, rgba(29, 78, 216, 0.05), transparent 60%),
+        radial-gradient(900px 500px at 100% -8%, rgba(21, 128, 61, 0.035), transparent 55%),
         var(--ads-bg);
 }}
 [data-testid="stHeader"] {{ background: transparent; }}
 
-/* Ana içerik alanı: geniş ekranlarda dengeli okuma genişliği ve ferah boşluk. */
+/* Ana içerik alanı: geniş ekran ve projeksiyonda dengeli okuma genişliği. */
 [data-testid="stMainBlockContainer"] {{
     max-width: 1380px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }}
 
-/* Yan menü: bir ton koyu zemin, net sınır ve sabit açma/kapama kontrolleri. */
+/* Yan menü: açık gri-mavi yüzey, net sağ sınır ve sabit açma/kapama kontrolleri. */
 [data-testid="stSidebar"] {{
     background: var(--ads-sidebar);
     border-right: 1px solid var(--ads-border);
@@ -115,14 +112,15 @@ _CSS = f"""
     transition: background var(--ads-ease), border-color var(--ads-ease);
 }}
 [data-testid="stSidebarNav"] a[aria-current="page"] {{
-    background: rgba(242, 194, 48, 0.12);
+    background: rgba(29, 78, 216, 0.11);
     border-left: 3px solid var(--ads-accent);
+    font-weight: 700;
 }}
 [data-testid="stSidebar"] p {{
     font-variant-numeric: tabular-nums;
 }}
 
-/* İşlem kartı: derinlikli yüzey, dengeli iç boşluk ve net kenarlık. */
+/* İşlem kartı: saf beyaz yüzey, yumuşak gölge ve net kenarlık. */
 [class*="st-key-ads_kart"] {{
     background: var(--ads-card);
     border-color: var(--ads-border) !important;
@@ -133,7 +131,7 @@ _CSS = f"""
 
 /* Kilit kutusu: eksik önkoşulu tek bakışta ayırt eden kehribar sol şerit. */
 [class*="st-key-ads_kilit_"] {{
-    background: rgba(245, 165, 36, 0.06);
+    background: rgba(180, 83, 9, 0.06);
     border-color: var(--ads-border) !important;
     border-left: 3px solid var(--ads-warning) !important;
     border-radius: var(--ads-radius-md) !important;
@@ -170,23 +168,28 @@ _CSS = f"""
 
 /* Düğmeler ve açılır kutular: tutarlı köşe yarıçapı, net hover sınırı ve WCAG 2.4.7 odak halkası. */
 button[data-testid="stBaseButton-primary"] {{
-    color: var(--ads-bg) !important;
+    color: var(--ads-on-accent) !important;
     font-weight: 700 !important;
     border-radius: var(--ads-radius-sm) !important;
     transition: background var(--ads-ease), box-shadow var(--ads-ease), transform var(--ads-ease);
 }}
+button[data-testid="stBaseButton-primary"] p {{
+    color: var(--ads-on-accent) !important;
+}}
 button[data-testid="stBaseButton-primary"]:hover:not(:disabled) {{
     background: var(--ads-accent-hover) !important;
-    box-shadow: 0 4px 16px rgba(242, 194, 48, 0.28);
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.24);
 }}
 button[data-testid="stBaseButton-secondary"] {{
+    background: var(--ads-card) !important;
+    color: var(--ads-text) !important;
     border-color: var(--ads-border) !important;
     border-radius: var(--ads-radius-sm) !important;
     transition: border-color var(--ads-ease), background var(--ads-ease);
 }}
 button[data-testid="stBaseButton-secondary"]:hover:not(:disabled) {{
     border-color: var(--ads-border-strong) !important;
-    background: rgba(255, 255, 255, 0.04) !important;
+    background: var(--ads-panel) !important;
 }}
 button:focus-visible,
 [role="button"]:focus-visible,
@@ -216,7 +219,7 @@ textarea:focus-visible {{
 [data-testid="stExpander"] {{
     border-color: var(--ads-border) !important;
     border-radius: var(--ads-radius-md) !important;
-    background: rgba(10, 16, 26, 0.35);
+    background: var(--ads-panel);
     transition: border-color var(--ads-ease);
 }}
 [data-testid="stExpander"]:hover {{
@@ -225,18 +228,19 @@ textarea:focus-visible {{
 [data-testid="stPopoverBody"] {{
     border: 1px solid var(--ads-border-strong) !important;
     border-radius: var(--ads-radius-md) !important;
-    box-shadow: 0 12px 28px rgba(4, 8, 16, 0.52);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
 }}
 [data-testid="stVideo"],
 [data-testid="stImage"] img {{
     border-radius: var(--ads-radius-md);
+    border: 1px solid var(--ads-border);
 }}
 [data-testid="stDataFrame"] {{
     border-radius: var(--ads-radius-md);
     overflow: hidden;
 }}
 
-/* Terminal kutusu: net monospace tipografi ve koyu kaydırma çubuğu. */
+/* Terminal kutusu: projeksiyonda net okunan açık arduvaz zemin ve koyu monospace yazı. */
 .ads-terminal {{
     background: var(--ads-terminal);
     border: 1px solid var(--ads-border);
@@ -258,11 +262,11 @@ textarea:focus-visible {{
     color: var(--ads-text);
     background: transparent;
 }}
-.ads-terminal .ads-cmd {{ color: var(--ads-accent); }}
+.ads-terminal .ads-cmd {{ color: var(--ads-accent); font-weight: 600; }}
 .ads-terminal .ads-error {{ color: var(--ads-error); font-weight: 600; }}
 .ads-terminal .ads-warning {{ color: var(--ads-warning); font-weight: 600; }}
 
-/* Başlık hiyerarşisi: sayfa (sarı), kart (beyaz + sarı numara), numaralı bölüm (sarı), grup (açık mavi). */
+/* Başlık hiyerarşisi: sayfa (lacivert), kart (koyu + lacivert no), numaralı bölüm, grup (koyu mavi). */
 .ads-baslik {{
     color: var(--ads-accent);
     font-size: 2.05rem;
@@ -305,7 +309,7 @@ textarea:focus-visible {{
     margin-right: 0.5rem;
     border-radius: 50%;
     background: var(--ads-accent);
-    color: var(--ads-bg);
+    color: var(--ads-on-accent);
     font-size: 0.78rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -329,37 +333,11 @@ textarea:focus-visible {{
     text-transform: uppercase;
 }}
 
-/* Açıklama düğmesi (?): mor, yuvarlak, oksuz, kolay hedeflenebilir. */
-[class*="st-key-ads_not_"] button {{
-    min-height: 0;
-    height: 1.58rem;
-    width: 1.58rem;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--ads-help);
-    color: var(--ads-bg);
-    box-shadow: 0 0 0 3px rgba(178, 151, 255, 0.2);
-    transition: background var(--ads-ease), box-shadow var(--ads-ease), transform var(--ads-ease);
+/* Tüm soru işareti (?) ipucu simgeleri gizlenir (ekran sunumda sade kalır). */
+[data-testid="stTooltipIcon"],
+[data-testid="stTooltipHoverTarget"] {{
+    display: none !important;
 }}
-[class*="st-key-ads_not_"] button:hover {{
-    background: var(--ads-help-hover);
-    color: var(--ads-bg);
-    box-shadow: 0 0 0 4px rgba(178, 151, 255, 0.32);
-    transform: translateY(-1px);
-}}
-[class*="st-key-ads_not_"] button p {{
-    margin: 0;
-    font-size: 0.85rem;
-    font-weight: 800;
-    line-height: 1;
-}}
-[class*="st-key-ads_not_"] button [aria-hidden="true"] {{ display: none; }}
-[data-testid="stTooltipIcon"] svg,
-[data-testid="stTooltipHoverTarget"] svg {{ color: var(--ads-help); }}
 
 @media (prefers-reduced-motion: reduce) {{
     *, *::before, *::after {{
