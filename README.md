@@ -1,8 +1,9 @@
-# ADS — şerit ve engel tespiti (V1)
+# ADS — Şerit ve Engel Tespiti Sistemi (V2)
 
-Görüntü işleme dersi projesi. Arabanın önüne takılı bir kameranın videosunda şeridi bulur; aracın şerit ortasından
-ne kadar kaydığını, virajın yarıçapını ve yönünü ölçer; önündeki araçları ve yayaları (YOLO) şeritle ilişkilendirip
-risklerini belirler. Sonuç, bu bilgilerin üzerine çizildiği bir video ve kare kare bir tablodur.
+Sayısal Görüntü İşleme dersi projesi. Arabanın önüne takılı bir kameranın videosunda şeridi bulur; aracın şerit ortasından
+ne kadar kaydığını, virajın yarıçapını ve yönünü ölçer; önündeki araçları, motosikletleri, bisikletleri ve yayaları (YOLO + ByteTrack)
+şeritle ilişkilendirip mesafe, yaklaşma hızı ve çarpışmaya kalan süreye (`TTC`) göre risklerini belirler. Sonuç, bu bilgilerin üzerine
+çizildiği bir video ve kare kare bir tablodur.
 
 İş üç aşamadır:
 
@@ -18,14 +19,15 @@ kurmak gerekmez.
 
 ```
 ADS/
-├── backend/     görüntü işleme: 20 gereksinim (1.1–5.5) ve hepsini bağlayan entegrasyon/main.py   → backend/README.md
-├── frontend/    arayüz (Streamlit): Kurulum, Ana hat, Tek işlem sayfaları                         → frontend/README.md
-├── data/        veriler, kurulum adıyla ayrılmış üç grup                                         → data/*/README.md
+├── backend/       görüntü işleme: 20 gereksinim (1.1–5.5) ve entegrasyon (main.py, serit_kalman.py, serit_dogrulama.py, degerlendirme.py) → backend/README.md
+├── frontend/      arayüz (Streamlit): Kurulum, Ana hat, Tek işlem sayfaları                         → frontend/README.md
+├── data/          veriler, kurulum adıyla ayrılmış üç grup                                         → data/*/README.md
 │   ├── ortam_verisi/    videolar ve onlardan seçilen test kareleri
 │   ├── hazir_veri/      satranç tahtası fotoğrafları, YOLO modeli
-│   └── uretilen_veri/   kurulumun ürettiği dosyalar (kalibrasyon, perspektif, ölçek)
-├── docker/      Dockerfile, docker-compose, başlatma betikleri, Python paketleri (requirements.txt)
-└── outputs/     işlemlerin çıktıları (çalıştırınca oluşur; depoda yok)
+│   └── uretilen_veri/   kurulum dosyaları (kalibrasyon, perspektif, ölçek) ve doğrulama etiketleri (dogrulama/)
+├── teslimatlar/   dönem içi resmî belgeler, raporlar ve işlenmiş çıktı arşivi                      → teslimatlar/README.md
+├── docker/        Dockerfile, docker-compose, başlatma betikleri, Python paketleri (requirements.txt)
+└── outputs/       işlemlerin çıktıları (çalıştırınca oluşur; depoda yok)
 ```
 
 Depoda üç hazır kurulumun verileri var, aynı kameradan (Udacity, bkz. [Kaynaklar](#kaynaklar-ve-lisanslar)):
@@ -138,7 +140,10 @@ Her gereksinim ve ana hat komut satırından da çalışır (arayüzdeki "Komut"
 docker exec -it ads-cv-lab bash
 cd backend/entegrasyon
 python main.py --help
-python main.py                    # kolay video, kolay_video kurulumuyla (önce kurulum) → outputs/entegrasyon/
+python main.py                    # kolay video, kolay_video kurulumuyla (ByteTrack+TTC açık) → outputs/entegrasyon/
+python main.py --temporal kalman  # [V2] hareketli ortalama yerine şerit Kalman filtresiyle
+python degerlendirme.py           # [V2] 3 video bileşen doğrulama (şerit + engel) ve GPU/CPU FPS raporu
+python serit_dogrulama.py --ablasyon   # [V2] zor_video zorunlu 4+1 aşamalı gölge ablasyon tablosu
 ```
 
 Bütün komutlar ve akış: [backend/README.md](backend/README.md).
@@ -201,10 +206,17 @@ docker logs ads-cv-lab                                 # arayüz ya da Jupyter a
 
 ## Sürüm
 
-**V1** — ilk tam sürüm:
+**V2** — final sürüm (V1 çekirdeği üzerine eklenenler):
+- 3 hazır kurulum (`kolay_video`, `zor_video`, `viraj_video` / `harder_challenge_video.mp4`);
+- önceki polinom çevresinde arama (`2.3 search_around_poly`), sol–sağ eğrilik tutarlılığı (`3.3`) ve şerit Kalman filtresi (`serit_kalman.py`, `--temporal kalman`);
+- 6 yol engeli sınıfı (`5.3`), çevrimdışı ByteTrack nesne takibi (`5.1`), yaklaşma hızı ve `TTC` + mesafe birleşik risk sınıflandırması (`5.5`, `main.py`);
+- 3 video × 50 kare elle/görsel doğrulanmış şerit + engel doğrulama seti (`data/uretilen_veri/dogrulama/`), zorunlu gölge ablasyon betiği (`serit_dogrulama.py`) ve tam bileşen/FPS değerlendirme betiği (`degerlendirme.py`);
+- dönem içi tüm belge, rapor ve işlenmiş çıktı arşivi (`teslimatlar/`).
+
+**V1** (`tag: V1`, `7a591b0`) — ilk tam çekirdek sürüm:
 - 20 gereksinim ve onları bağlayan ana hat;
 - arayüz (Kurulum, Ana hat, Tek işlem);
-- iki hazır kurulumun verileri;
+- iki hazır kurulumun verileri (`kolay_video`, `zor_video`);
 - Docker ile GPU ya da CPU üzerinde çalışma.
 
 ## Kaynaklar ve lisanslar

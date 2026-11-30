@@ -300,11 +300,13 @@ def evaluate_obstacle_labels(obs_gt, pred_by_frame, iou_thresh=IOU_MATCH_THRESHO
     }
 
 
-def benchmark_fps(setup, device, max_frames=None, obstacles=True, track_obstacles=True):
+def benchmark_fps(setup, device, max_frames=None, obstacles=True, track_obstacles=True,
+                  temporal_filter=ana_hat.TEMPORAL_FILTER):
     """Belirli donanımda (GPU veya CPU) çevrimdışı kare işleme hızını (FPS) ölçer."""
     pipeline = ana_hat.LanePipeline(
         setup["calibration"], setup["perspective"], setup["scale"],
         obstacles=obstacles, yolo_device=device, track_obstacles=track_obstacles,
+        temporal_filter=temporal_filter,
     )
     cap = cv2.VideoCapture(str(setup["video"]))
     if not cap.isOpened():
@@ -353,6 +355,7 @@ def evaluate_setup(setup, args):
     pipeline = ana_hat.LanePipeline(
         setup["calibration"], setup["perspective"], setup["scale"],
         obstacles=True, yolo_device=args.device, track_obstacles=True,
+        temporal_filter=args.temporal,
     )
     device_lbl = pipeline.m["5.1"].device_label(pipeline.args51.device)
     cap = cv2.VideoCapture(str(setup["video"]))
@@ -375,8 +378,8 @@ def evaluate_setup(setup, args):
             timings.append(time.perf_counter() - t0)
             results.append(res)
             if idx in wanted_frames:
-                fits = None
-                if pipeline.history:
+                fits = res.lane_fits
+                if fits is None and pipeline.history:
                     fits = (
                         np.mean([f[0] for f in pipeline.history], axis=0),
                         np.mean([f[1] for f in pipeline.history], axis=0),
@@ -393,6 +396,7 @@ def evaluate_setup(setup, args):
     n = len(results)
     statuses = Counter(r.status for r in results)
     searches = Counter(r.search for r in results if r.status == "olculdu")
+    reject_reasons = Counter(r.reason.split(" (")[0].split(":")[0] for r in results if r.reason)
     measured = [r for r in results if r.offset is not None]
 
     # Yanal sapma kareler arası fark standart sapması (cm) — yalnız ardışık geçerli karelerde
@@ -435,7 +439,8 @@ def evaluate_setup(setup, args):
         if pipeline.args51.device == "cpu":
             cpu_fps = primary_fps
         else:
-            cpu_fps = benchmark_fps(setup, "cpu", max_frames=args.cpu_frames, obstacles=True, track_obstacles=True)
+            cpu_fps = benchmark_fps(setup, "cpu", max_frames=args.cpu_frames, obstacles=True,
+                                    track_obstacles=True, temporal_filter=args.temporal)
 
     lane_eval = evaluate_lane_labels(lane_gt, pred_by_frame, pipeline.xm) if lane_gt is not None else None
     obs_eval = evaluate_obstacle_labels(obs_gt, pred_by_frame, iou_thresh=args.iou_match) if obs_gt is not None else None
@@ -462,6 +467,7 @@ def evaluate_setup(setup, args):
             "lane_width_std_m": round(float(np.std(widths_m)), 3) if widths_m else None,
             "curve_median_r_m": round(float(np.median(curved_r)), 1) if curved_r else None,
             "curve_directions": dict(curve_dirs),
+            "reject_reasons": dict(reject_reasons),
         },
         "lane_validation": lane_eval,
         "obstacles_full_video": {
@@ -504,7 +510,7 @@ def build_markdown_report(report):
         "# ADS V2 — Bileşen Bazlı Değerlendirme ve Çevrimdışı FPS Raporu",
         "",
         f"- **Donanım:** GPU `{hw['gpu']}` · CPU `{hw['cpu']}`",
-        f"- **Eşleştirme IoU eşiği:** `{report['iou_match']}` · **Kuş bakışı yatay hata hedefi:** `≤ {LANE_ERROR_LIMIT_PX:g} px`",
+        f"- **Zamansal şerit filtresi:** `{report.get('temporal_filter', 'ortalama')}` · **Eşleştirme IoU eşiği:** `{report['iou_match']}` · **Kuş bakışı yatay hata hedefi:** `≤ {LANE_ERROR_LIMIT_PX:g} px`",
         "",
         "## 1. Kalibrasyon, Şerit Tespiti, Sapma ve Eğrilik Özeti",
         "",
@@ -576,6 +582,8 @@ def parse_args(argv=None):
                    help="Değerlendirilecek kurulum adları (varsayılan: hazır tüm kurulumlar)")
     p.add_argument("--device", default="auto",
                    help="Ana değerlendirme cihazı: auto, cpu ya da GPU numarası (varsayılan: auto)")
+    p.add_argument("--temporal", choices=("ortalama", "kalman"), default=ana_hat.TEMPORAL_FILTER,
+                   help=f"Şerit zamansal yumuşatma filtresi (varsayılan: {ana_hat.TEMPORAL_FILTER})")
     p.add_argument("--cpu-frames", type=int, default=CPU_BENCH_FRAMES,
                    help=f"CPU FPS ölçümünde işlenecek kare sayısı; 0 tüm video (varsayılan: {CPU_BENCH_FRAMES})")
     p.add_argument("--skip-cpu", action="store_true", help="Ayrı CPU FPS ölçümünü atla")
@@ -620,6 +628,7 @@ def main(argv=None):
 
     report = {
         "hardware": hardware_summary(),
+        "temporal_filter": args.temporal,
         "iou_match": args.iou_match,
         "setups": results,
     }

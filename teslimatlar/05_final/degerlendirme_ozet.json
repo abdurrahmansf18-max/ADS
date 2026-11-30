@@ -1,0 +1,1142 @@
+{
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700HX (x24)",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "temporal_filter": "ortalama",
+  "iou_match": 0.5,
+  "setups": [
+    {
+      "setup": "kolay_video",
+      "video": "kolay_video_iyi_isik.mp4",
+      "total_frames": 1260,
+      "video_fps": 25.0,
+      "calibration_rms_px": 0.8529,
+      "scale": {
+        "xm_per_pix": 0.005691,
+        "ym_per_pix": 0.028241
+      },
+      "lane_full_video": {
+        "measured_frames": 1141,
+        "history_frames": 119,
+        "none_frames": 0,
+        "available_rate_pct": 100.0,
+        "measured_rate_pct": 90.56,
+        "prior_search_frames": 1083,
+        "sliding_window_frames": 58,
+        "offset_mean_cm": -19.95,
+        "offset_std_cm": 11.5,
+        "offset_interframe_diff_std_cm": 0.64,
+        "lane_width_mean_m": 3.734,
+        "lane_width_std_m": 0.064,
+        "curve_median_r_m": 438.1,
+        "curve_directions": {
+          "sol": 361,
+          "belirsiz": 105,
+          "duz": 107,
+          "sag": 687
+        },
+        "reject_reasons": {
+          "sol–sağ eğrilik tutarsız": 98,
+          "şerit genişliği makul değil": 21
+        }
+      },
+      "lane_validation": {
+        "labeled_frames": 50,
+        "visible_frames": 50,
+        "detected_frames": 50,
+        "detection_rate_pct": 100.0,
+        "within_20px_frames": 48,
+        "within_20px_rate_pct": 96.0,
+        "mean_horiz_error_px": 7.34,
+        "median_horiz_error_px": 4.93,
+        "mean_horiz_error_cm": 4.18,
+        "sample_failures": [
+          {
+            "frame_index": 1002,
+            "detected": true,
+            "mean_err_px": 30.0
+          },
+          {
+            "frame_index": 1259,
+            "detected": true,
+            "mean_err_px": 20.2
+          }
+        ]
+      },
+      "obstacles_full_video": {
+        "total_detections": 1794,
+        "unique_tracked_ids": 25,
+        "in_lane_frames": 0,
+        "risk_frames": {
+          "kirmizi": 0,
+          "sari": 0,
+          "yesil": 0
+        },
+        "min_in_lane_ttc_s": null
+      },
+      "obstacle_validation": {
+        "labeled_frames": 50,
+        "total_gt_objects": 78,
+        "iou_threshold": 0.5,
+        "min_box_px": {
+          "width": 20.0,
+          "height": 25.0
+        },
+        "strict_all_preds": {
+          "tp": 70,
+          "fp": 1,
+          "fn": 8,
+          "ignored_small_preds": 0,
+          "precision_pct": 98.59,
+          "recall_pct": 89.74,
+          "f1_pct": 93.96,
+          "per_class": {
+            "car": {
+              "tp": 70,
+              "fp": 1,
+              "fn": 8,
+              "precision_pct": 98.59,
+              "recall_pct": 89.74
+            }
+          },
+          "own_lane_tp_accuracy_pct": 100.0,
+          "own_lane_tp_matched": 70,
+          "own_lane_frame_accuracy_pct": 100.0,
+          "sample_fp": [
+            {
+              "frame_index": 128,
+              "class_name": "car",
+              "conf": 0.523,
+              "wh": [
+                45.4,
+                23.0
+              ]
+            }
+          ],
+          "sample_fn": [
+            {
+              "frame_index": 103,
+              "class_name": "car",
+              "wh": [
+                39.1,
+                25.5
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 128,
+              "class_name": "car",
+              "wh": [
+                22.3,
+                81.3
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 411,
+              "class_name": "car",
+              "wh": [
+                91.0,
+                28.2
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 488,
+              "class_name": "car",
+              "wh": [
+                62.2,
+                25.3
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 565,
+              "class_name": "car",
+              "wh": [
+                71.0,
+                26.4
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 565,
+              "class_name": "car",
+              "wh": [
+                68.4,
+                31.4
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 848,
+              "class_name": "car",
+              "wh": [
+                63.8,
+                67.7
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 1002,
+              "class_name": "car",
+              "wh": [
+                76.7,
+                47.1
+              ],
+              "in_own_lane": false
+            }
+          ]
+        },
+        "kitti_size_filtered": {
+          "tp": 70,
+          "fp": 0,
+          "fn": 8,
+          "ignored_small_preds": 1,
+          "precision_pct": 100.0,
+          "recall_pct": 89.74,
+          "f1_pct": 94.59,
+          "per_class": {
+            "car": {
+              "tp": 70,
+              "fp": 0,
+              "fn": 8,
+              "precision_pct": 100.0,
+              "recall_pct": 89.74
+            }
+          },
+          "own_lane_tp_accuracy_pct": 100.0,
+          "own_lane_tp_matched": 70,
+          "own_lane_frame_accuracy_pct": 100.0,
+          "sample_fp": [],
+          "sample_fn": [
+            {
+              "frame_index": 103,
+              "class_name": "car",
+              "wh": [
+                39.1,
+                25.5
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 128,
+              "class_name": "car",
+              "wh": [
+                22.3,
+                81.3
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 411,
+              "class_name": "car",
+              "wh": [
+                91.0,
+                28.2
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 488,
+              "class_name": "car",
+              "wh": [
+                62.2,
+                25.3
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 565,
+              "class_name": "car",
+              "wh": [
+                71.0,
+                26.4
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 565,
+              "class_name": "car",
+              "wh": [
+                68.4,
+                31.4
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 848,
+              "class_name": "car",
+              "wh": [
+                63.8,
+                67.7
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 1002,
+              "class_name": "car",
+              "wh": [
+                76.7,
+                47.1
+              ],
+              "in_own_lane": false
+            }
+          ]
+        }
+      },
+      "performance": {
+        "primary": {
+          "device": "GPU 0 (NVIDIA GeForce RTX 4060 Laptop GPU)",
+          "frames": 1260,
+          "total_s": 51.64,
+          "overall_fps": 24.4,
+          "steady_fps": 25.03,
+          "steady_ms_per_frame": 39.96,
+          "warmup_ms": 1330.0
+        },
+        "cpu": {
+          "device": "cpu",
+          "frames": 100,
+          "total_s": 4.79,
+          "overall_fps": 20.86,
+          "steady_fps": 21.2,
+          "steady_ms_per_frame": 47.17,
+          "warmup_ms": 124.4
+        }
+      }
+    },
+    {
+      "setup": "viraj_video",
+      "video": "harder_challenge_video.mp4",
+      "total_frames": 1199,
+      "video_fps": 25.0,
+      "calibration_rms_px": 0.8529,
+      "scale": {
+        "xm_per_pix": 0.005588,
+        "ym_per_pix": 0.00735
+      },
+      "lane_full_video": {
+        "measured_frames": 432,
+        "history_frames": 463,
+        "none_frames": 304,
+        "available_rate_pct": 74.65,
+        "measured_rate_pct": 36.03,
+        "prior_search_frames": 336,
+        "sliding_window_frames": 96,
+        "offset_mean_cm": 0.27,
+        "offset_std_cm": 25.12,
+        "offset_interframe_diff_std_cm": 0.94,
+        "lane_width_mean_m": 3.758,
+        "lane_width_std_m": 0.26,
+        "curve_median_r_m": 127.1,
+        "curve_directions": {
+          "sol": 531,
+          "sag": 340,
+          "belirsiz": 24
+        },
+        "reject_reasons": {
+          "sol–sağ eğrilik tutarsız": 342,
+          "şerit genişliği makul değil": 395,
+          "sol şerit uydurulamadı": 20,
+          "sağ şerit uydurulamadı": 10
+        }
+      },
+      "lane_validation": {
+        "labeled_frames": 50,
+        "visible_frames": 41,
+        "detected_frames": 31,
+        "detection_rate_pct": 75.61,
+        "within_20px_frames": 19,
+        "within_20px_rate_pct": 46.34,
+        "mean_horiz_error_px": 20.86,
+        "median_horiz_error_px": 9.97,
+        "mean_horiz_error_cm": 11.66,
+        "sample_failures": [
+          {
+            "frame_index": 0,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 171,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 196,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 416,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 440,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 587,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 709,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 856,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 905,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 1100,
+            "detected": false,
+            "mean_err_px": null
+          }
+        ]
+      },
+      "obstacles_full_video": {
+        "total_detections": 325,
+        "unique_tracked_ids": 19,
+        "in_lane_frames": 2,
+        "risk_frames": {
+          "kirmizi": 2,
+          "sari": 0,
+          "yesil": 0
+        },
+        "min_in_lane_ttc_s": null
+      },
+      "obstacle_validation": {
+        "labeled_frames": 50,
+        "total_gt_objects": 33,
+        "iou_threshold": 0.5,
+        "min_box_px": {
+          "width": 20.0,
+          "height": 25.0
+        },
+        "strict_all_preds": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 19,
+          "ignored_small_preds": 0,
+          "precision_pct": 100.0,
+          "recall_pct": 42.42,
+          "f1_pct": 59.57,
+          "per_class": {
+            "person": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 5,
+              "precision_pct": 100.0,
+              "recall_pct": 37.5
+            },
+            "car": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 6,
+              "precision_pct": 100.0,
+              "recall_pct": 62.5
+            },
+            "motorcycle": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 8,
+              "precision_pct": 100.0,
+              "recall_pct": 11.11
+            }
+          },
+          "own_lane_tp_accuracy_pct": 85.71,
+          "own_lane_tp_matched": 14,
+          "own_lane_frame_accuracy_pct": 90.0,
+          "sample_fp": [],
+          "sample_fn": [
+            {
+              "frame_index": 122,
+              "class_name": "motorcycle",
+              "wh": [
+                41.6,
+                59.5
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 122,
+              "class_name": "person",
+              "wh": [
+                52.8,
+                78.3
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 147,
+              "class_name": "motorcycle",
+              "wh": [
+                32.0,
+                46.0
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 147,
+              "class_name": "person",
+              "wh": [
+                32.0,
+                60.0
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 171,
+              "class_name": "person",
+              "wh": [
+                34.2,
+                46.7
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 171,
+              "class_name": "motorcycle",
+              "wh": [
+                30.0,
+                44.8
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 196,
+              "class_name": "motorcycle",
+              "wh": [
+                20.8,
+                28.5
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 342,
+              "class_name": "car",
+              "wh": [
+                38.0,
+                26.0
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 391,
+              "class_name": "car",
+              "wh": [
+                161.2,
+                91.5
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 465,
+              "class_name": "motorcycle",
+              "wh": [
+                21.4,
+                37.5
+              ],
+              "in_own_lane": false
+            }
+          ]
+        },
+        "kitti_size_filtered": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 19,
+          "ignored_small_preds": 0,
+          "precision_pct": 100.0,
+          "recall_pct": 42.42,
+          "f1_pct": 59.57,
+          "per_class": {
+            "person": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 5,
+              "precision_pct": 100.0,
+              "recall_pct": 37.5
+            },
+            "car": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 6,
+              "precision_pct": 100.0,
+              "recall_pct": 62.5
+            },
+            "motorcycle": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 8,
+              "precision_pct": 100.0,
+              "recall_pct": 11.11
+            }
+          },
+          "own_lane_tp_accuracy_pct": 85.71,
+          "own_lane_tp_matched": 14,
+          "own_lane_frame_accuracy_pct": 90.0,
+          "sample_fp": [],
+          "sample_fn": [
+            {
+              "frame_index": 122,
+              "class_name": "motorcycle",
+              "wh": [
+                41.6,
+                59.5
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 122,
+              "class_name": "person",
+              "wh": [
+                52.8,
+                78.3
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 147,
+              "class_name": "motorcycle",
+              "wh": [
+                32.0,
+                46.0
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 147,
+              "class_name": "person",
+              "wh": [
+                32.0,
+                60.0
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 171,
+              "class_name": "person",
+              "wh": [
+                34.2,
+                46.7
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 171,
+              "class_name": "motorcycle",
+              "wh": [
+                30.0,
+                44.8
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 196,
+              "class_name": "motorcycle",
+              "wh": [
+                20.8,
+                28.5
+              ],
+              "in_own_lane": true
+            },
+            {
+              "frame_index": 342,
+              "class_name": "car",
+              "wh": [
+                38.0,
+                26.0
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 391,
+              "class_name": "car",
+              "wh": [
+                161.2,
+                91.5
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 465,
+              "class_name": "motorcycle",
+              "wh": [
+                21.4,
+                37.5
+              ],
+              "in_own_lane": false
+            }
+          ]
+        }
+      },
+      "performance": {
+        "primary": {
+          "device": "GPU 0 (NVIDIA GeForce RTX 4060 Laptop GPU)",
+          "frames": 1199,
+          "total_s": 50.84,
+          "overall_fps": 23.58,
+          "steady_fps": 23.61,
+          "steady_ms_per_frame": 42.35,
+          "warmup_ms": 106.0
+        },
+        "cpu": {
+          "device": "cpu",
+          "frames": 100,
+          "total_s": 5.11,
+          "overall_fps": 19.57,
+          "steady_fps": 19.68,
+          "steady_ms_per_frame": 50.82,
+          "warmup_ms": 79.1
+        }
+      }
+    },
+    {
+      "setup": "zor_video",
+      "video": "zor_video_golge_zemin.mp4",
+      "total_frames": 484,
+      "video_fps": 29.97,
+      "calibration_rms_px": 0.8529,
+      "scale": {
+        "xm_per_pix": 0.005797,
+        "ym_per_pix": 0.046923
+      },
+      "lane_full_video": {
+        "measured_frames": 316,
+        "history_frames": 133,
+        "none_frames": 35,
+        "available_rate_pct": 92.77,
+        "measured_rate_pct": 65.29,
+        "prior_search_frames": 268,
+        "sliding_window_frames": 48,
+        "offset_mean_cm": -6.96,
+        "offset_std_cm": 10.98,
+        "offset_interframe_diff_std_cm": 0.6,
+        "lane_width_mean_m": 3.809,
+        "lane_width_std_m": 0.126,
+        "curve_median_r_m": 1116.8,
+        "curve_directions": {
+          "sag": 349,
+          "duz": 45,
+          "belirsiz": 13,
+          "sol": 42
+        },
+        "reject_reasons": {
+          "sağ şerit uydurulamadı": 19,
+          "şerit genişliği makul değil": 98,
+          "sol–sağ eğrilik tutarsız": 28,
+          "sol şerit uydurulamadı": 23
+        }
+      },
+      "lane_validation": {
+        "labeled_frames": 50,
+        "visible_frames": 50,
+        "detected_frames": 45,
+        "detection_rate_pct": 90.0,
+        "within_20px_frames": 45,
+        "within_20px_rate_pct": 90.0,
+        "mean_horiz_error_px": 8.49,
+        "median_horiz_error_px": 5.42,
+        "mean_horiz_error_cm": 4.92,
+        "sample_failures": [
+          {
+            "frame_index": 0,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 128,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 138,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 148,
+            "detected": false,
+            "mean_err_px": null
+          },
+          {
+            "frame_index": 168,
+            "detected": false,
+            "mean_err_px": null
+          }
+        ]
+      },
+      "obstacles_full_video": {
+        "total_detections": 1130,
+        "unique_tracked_ids": 55,
+        "in_lane_frames": 0,
+        "risk_frames": {
+          "kirmizi": 0,
+          "sari": 0,
+          "yesil": 0
+        },
+        "min_in_lane_ttc_s": null
+      },
+      "obstacle_validation": {
+        "labeled_frames": 50,
+        "total_gt_objects": 129,
+        "iou_threshold": 0.5,
+        "min_box_px": {
+          "width": 20.0,
+          "height": 25.0
+        },
+        "strict_all_preds": {
+          "tp": 90,
+          "fp": 12,
+          "fn": 39,
+          "ignored_small_preds": 0,
+          "precision_pct": 88.24,
+          "recall_pct": 69.77,
+          "f1_pct": 77.92,
+          "per_class": {
+            "car": {
+              "tp": 90,
+              "fp": 12,
+              "fn": 39,
+              "precision_pct": 88.24,
+              "recall_pct": 69.77
+            }
+          },
+          "own_lane_tp_accuracy_pct": 100.0,
+          "own_lane_tp_matched": 90,
+          "own_lane_frame_accuracy_pct": 100.0,
+          "sample_fp": [
+            {
+              "frame_index": 168,
+              "class_name": "car",
+              "conf": 0.496,
+              "wh": [
+                44.8,
+                23.2
+              ]
+            },
+            {
+              "frame_index": 246,
+              "class_name": "car",
+              "conf": 0.537,
+              "wh": [
+                37.4,
+                23.8
+              ]
+            },
+            {
+              "frame_index": 286,
+              "class_name": "car",
+              "conf": 0.507,
+              "wh": [
+                50.6,
+                24.5
+              ]
+            },
+            {
+              "frame_index": 365,
+              "class_name": "car",
+              "conf": 0.485,
+              "wh": [
+                21.6,
+                15.5
+              ]
+            },
+            {
+              "frame_index": 375,
+              "class_name": "car",
+              "conf": 0.553,
+              "wh": [
+                24.4,
+                17.4
+              ]
+            },
+            {
+              "frame_index": 384,
+              "class_name": "car",
+              "conf": 0.701,
+              "wh": [
+                23.1,
+                17.4
+              ]
+            },
+            {
+              "frame_index": 394,
+              "class_name": "car",
+              "conf": 0.595,
+              "wh": [
+                23.1,
+                17.3
+              ]
+            },
+            {
+              "frame_index": 404,
+              "class_name": "car",
+              "conf": 0.535,
+              "wh": [
+                22.9,
+                16.8
+              ]
+            },
+            {
+              "frame_index": 424,
+              "class_name": "car",
+              "conf": 0.566,
+              "wh": [
+                22.8,
+                16.2
+              ]
+            },
+            {
+              "frame_index": 444,
+              "class_name": "car",
+              "conf": 0.473,
+              "wh": [
+                22.7,
+                16.1
+              ]
+            }
+          ],
+          "sample_fn": [
+            {
+              "frame_index": 0,
+              "class_name": "car",
+              "wh": [
+                63.2,
+                29.8
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 10,
+              "class_name": "car",
+              "wh": [
+                150.3,
+                43.6
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 20,
+              "class_name": "car",
+              "wh": [
+                88.0,
+                27.8
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 30,
+              "class_name": "car",
+              "wh": [
+                66.7,
+                26.3
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 39,
+              "class_name": "car",
+              "wh": [
+                62.8,
+                32.0
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 59,
+              "class_name": "car",
+              "wh": [
+                144.6,
+                39.4
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 69,
+              "class_name": "car",
+              "wh": [
+                46.3,
+                47.5
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 69,
+              "class_name": "car",
+              "wh": [
+                59.2,
+                30.8
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 79,
+              "class_name": "car",
+              "wh": [
+                100.1,
+                29.6
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 79,
+              "class_name": "car",
+              "wh": [
+                40.2,
+                25.6
+              ],
+              "in_own_lane": false
+            }
+          ]
+        },
+        "kitti_size_filtered": {
+          "tp": 90,
+          "fp": 0,
+          "fn": 39,
+          "ignored_small_preds": 12,
+          "precision_pct": 100.0,
+          "recall_pct": 69.77,
+          "f1_pct": 82.19,
+          "per_class": {
+            "car": {
+              "tp": 90,
+              "fp": 0,
+              "fn": 39,
+              "precision_pct": 100.0,
+              "recall_pct": 69.77
+            }
+          },
+          "own_lane_tp_accuracy_pct": 100.0,
+          "own_lane_tp_matched": 90,
+          "own_lane_frame_accuracy_pct": 100.0,
+          "sample_fp": [],
+          "sample_fn": [
+            {
+              "frame_index": 0,
+              "class_name": "car",
+              "wh": [
+                63.2,
+                29.8
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 10,
+              "class_name": "car",
+              "wh": [
+                150.3,
+                43.6
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 20,
+              "class_name": "car",
+              "wh": [
+                88.0,
+                27.8
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 30,
+              "class_name": "car",
+              "wh": [
+                66.7,
+                26.3
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 39,
+              "class_name": "car",
+              "wh": [
+                62.8,
+                32.0
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 59,
+              "class_name": "car",
+              "wh": [
+                144.6,
+                39.4
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 69,
+              "class_name": "car",
+              "wh": [
+                46.3,
+                47.5
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 69,
+              "class_name": "car",
+              "wh": [
+                59.2,
+                30.8
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 79,
+              "class_name": "car",
+              "wh": [
+                100.1,
+                29.6
+              ],
+              "in_own_lane": false
+            },
+            {
+              "frame_index": 79,
+              "class_name": "car",
+              "wh": [
+                40.2,
+                25.6
+              ],
+              "in_own_lane": false
+            }
+          ]
+        }
+      },
+      "performance": {
+        "primary": {
+          "device": "GPU 0 (NVIDIA GeForce RTX 4060 Laptop GPU)",
+          "frames": 484,
+          "total_s": 16.14,
+          "overall_fps": 29.98,
+          "steady_fps": 30.06,
+          "steady_ms_per_frame": 33.26,
+          "warmup_ms": 78.6
+        },
+        "cpu": {
+          "device": "cpu",
+          "frames": 100,
+          "total_s": 4.92,
+          "overall_fps": 20.31,
+          "steady_fps": 20.44,
+          "steady_ms_per_frame": 48.92,
+          "warmup_ms": 80.4
+        }
+      }
+    }
+  ]
+}
