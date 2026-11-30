@@ -2,21 +2,27 @@
 
 ## Udacity CarND-Advanced-Lane-Lines (MIT)
 
-`kolay_video` ve `zor_video` kurulumlarının bütün toplanan verileri bu depodan alınmıştır:
-<https://github.com/udacity/CarND-Advanced-Lane-Lines>. İki video ve satranç tahtası fotoğrafları aynı kameradan,
+`kolay_video`, `zor_video` ve `viraj_video` kurulumlarının bütün toplanan verileri bu depodan alınmıştır:
+<https://github.com/udacity/CarND-Advanced-Lane-Lines>. Üç video ve satranç tahtası fotoğrafları aynı kameradan,
 1280x720.
 
 | Bu projede | Kaynak dosya |
 |---|---|
 | `ortam_verisi/videolar/kolay_video/kolay_video_iyi_isik.mp4` | `project_video.mp4` |
 | `ortam_verisi/videolar/zor_video/zor_video_golge_zemin.mp4` | `challenge_video.mp4` |
+| `ortam_verisi/videolar/viraj_video/harder_challenge_video.mp4` | `harder_challenge_video.mp4` |
 | `hazir_veri/kalibrasyon_fotograflari/<kurulum>/satranc_01–15.jpg` | `camera_cal/calibration*.jpg` (20 fotoğraftan köşeleri bulunan ve 1280x720 olan 15'i; tahta 9x6 iç köşe) |
 | `ortam_verisi/test_kareleri/kolay_video/duz_yol_1.jpg`, `duz_yol_2.jpg` | `test_images/straight_lines1.jpg`, `straight_lines2.jpg` |
 | `ortam_verisi/test_kareleri/kolay_video/duz_yol_3.jpg` | `project_video.mp4`, 18.5. saniye |
 | `ortam_verisi/test_kareleri/kolay_video/` deneme kareleri (6) | `test_images/test1–6.jpg` |
 | `ortam_verisi/test_kareleri/zor_video/` (9 kare) | `challenge_video.mp4` kareleri (adlarında saniye ya da içerik) |
+| `ortam_verisi/test_kareleri/viraj_video/duz_yol_29sn.png`, `duz_yol_30sn.png`, `duz_yol_31sn.png` | `harder_challenge_video.mp4`, 29., 30. ve 31. saniye |
+| `ortam_verisi/test_kareleri/viraj_video/` deneme kareleri (6) | `harder_challenge_video.mp4`, 4., 16., 24., 28., 38. ve 42. saniye (adlarında içerik) |
 
-Yol ABD otoyolu: şerit genişliği 3.66 m, kesik çizgi boyu 3.05 m.
+`kolay_video` ve `zor_video`: ABD otoyolu, şerit genişliği 3.66 m, kesik çizgi boyu 3.05 m.
+`viraj_video`: iki şeritli dağ yolu (ortada çift sarı, kenarda beyaz düz çizgi); kesik çizgi yok. Şerit genişliği
+3.66 m kabul edildi; dikey ölçek kesik çizgiden değil, kamera matrisi ve şeritlerin kaçış noktasından geometrik
+olarak hesaplandı.
 
 Lisans metni (kaynak deponun `LICENSE` dosyası):
 

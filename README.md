@@ -28,12 +28,13 @@ ADS/
 └── outputs/     işlemlerin çıktıları (çalıştırınca oluşur; depoda yok)
 ```
 
-Depoda iki hazır kurulumun verileri var, aynı kameradan (Udacity, bkz. [Kaynaklar](#kaynaklar-ve-lisanslar)):
+Depoda üç hazır kurulumun verileri var, aynı kameradan (Udacity, bkz. [Kaynaklar](#kaynaklar-ve-lisanslar)):
 
 | Kurulum | Video | Satranç fotoğrafı | Test karesi |
 |---|---|---|---|
 | `kolay_video` | `kolay_video_iyi_isik.mp4` (50 sn, iyi ışık) | 15 | 3 düz yol + 6 deneme |
 | `zor_video` | `zor_video_golge_zemin.mp4` (16 sn, gölge, zemin değişimi) | 15 | 3 düz yol + 6 deneme |
+| `viraj_video` | `harder_challenge_video.mp4` (48 sn, keskin viraj, ani ışık değişimi) | 15 | 3 düz yol + 6 deneme |
 
 ## Gerekenler
 
@@ -91,15 +92,26 @@ Konsol  : docker exec -it ads-cv-lab bash
 
 ### 4. Kurulumu yap (her kamera için bir kez)
 
-Tarayıcıda <http://127.0.0.1:8501> → **Kurulum** sayfası → üstten kurulumu seç (`kolay_video` ya da `zor_video`)
+Tarayıcıda <http://127.0.0.1:8501> → **Kurulum** sayfası → üstten kurulumu seç (`kolay_video`, `zor_video` ya da `viraj_video`)
 → 5 adımı sırayla **▶ Çalıştır** ile yap. Fotoğraflar ve kareler kurulumun klasörlerinden kendiliğinden alınır.
 Depodaki veriler için girilecek değerler:
 
-| Adım | Ayar | `kolay_video` | `zor_video` |
-|---|---|---|---|
-| 1 Kalibrasyon | İç köşe | 9 x 6 | 9 x 6 |
-| 3 Perspektif hesabı | 4 kaynak nokta | varsayılan noktalar | (614, 480) (721, 480) (1030, 720) (270, 720) |
-| 5 Ölçek | Şerit genişliği / kesik çizgi boyu | 3.66 m / 3.05 m | 3.66 m / 3.05 m |
+| Adım | Ayar | `kolay_video` | `zor_video` | `viraj_video` |
+|---|---|---|---|---|
+| 1 Kalibrasyon | İç köşe | 9 x 6 | 9 x 6 | 9 x 6 |
+| 3 Perspektif hesabı | 4 kaynak nokta | varsayılan noktalar | (614, 480) (721, 480) (1030, 720) (270, 720) | `duz_yol_30sn` karesinde (438, 560) (816, 560) (1005, 690) (292, 690) |
+| 5 Ölçek | Şerit genişliği / kesik çizgi boyu | 3.66 m / 3.05 m | 3.66 m / 3.05 m | 3.66 m / kesik çizgi yok (aşağıdaki not) |
+
+`viraj_video` yolunda kesik çizgi olmadığı için 5. adım arayüzde kesik çizgi bulamaz. Dikey ölçek kamera matrisi
+ve şeritlerin kaçış noktasından geometrik olarak hesaplandı (kuş bakışı yamuğun boyu 5.29 m = 720 px) ve ölçek
+komut satırından üretildi:
+
+```bash
+python "backend/Perspektif bozulması ve mesafe yanılsaması/1.3 Piksel–metre ölçeklemesi/piksel_metre_olcekleme.py" \
+  --input "outputs/1.2 Perspektif dönüşümü/viraj_video/kus_bakisi/duz_yol_30sn_undistorted_warped.png" \
+  --dash-length-m 2.646 --dash-px 360 \
+  --out data/uretilen_veri/kurulum_dosyalari/viraj_video/olcek.npz
+```
 
 3. adımda noktaları seçerken anlık önizlemede kuş bakışındaki iki şerit çizgisi dikey ve paralel olmalı.
 Beş adım bitince adım şeridinin altında **✓ Kurulum hazır** yazar. Sonuç dosyaları
