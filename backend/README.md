@@ -10,11 +10,11 @@ backend/
 ├── Virajin_sertliginin_hesaplanmasi/                  3.1 – 3.3
 ├── Degisen_isik_golge_ve_zemin_kosullari/             4.1 – 4.4
 ├── Carpisma_riski_ve_engel_farkindaligi/              5.1 – 5.5
-└── entegrasyon/                                       main.py (bütün hat), moduller.py (yükleyici)
+└── entegrasyon/                                       main.py (bütün hat), moduller.py (yükleyici), serit_kalman.py, serit_dogrulama.py, degerlendirme.py
 ```
 
 Veriler `../data/` altında üç gruptadır: `ortam_verisi/` (videolar ve onlardan seçilen kareler), `hazir_veri/`
-(satranç tahtası fotoğrafları, YOLO modeli) ve `uretilen_veri/` (kurulum dosyaları). Sonuçlar `../outputs/`
+(satranç tahtası fotoğrafları, YOLO modeli) ve `uretilen_veri/` (kurulum dosyaları ve `dogrulama/` etiketleri). Sonuçlar `../outputs/`
 altındadır. Ayrıntı: her grubun kendi `README.md` dosyası.
 
 ## Hangi gereksinim ne zaman çalışır?
@@ -180,9 +180,14 @@ python main.py --input /workspace/data/ortam_verisi/videolar/zor_video/zor_video
 ```
 
 Her video kendi kurulumunun klasöründeki üç dosyayla verilir; varsayılanlar `kolay_video` kurulumununkilerdir. Sonuç
-`outputs/entegrasyon/<ad>_islenmis.mp4` ve kare başına tablo `<ad>_islenmis.csv` olarak kaydedilir; aynı
-video yeniden işlenirse üzerine yazılır. Diğer seçenekler: `--max-frames N` (yalnız ilk N kare), `--debug`
+`outputs/entegrasyon/<ad>_islenmis.mp4` ve kare başına 19 sütunlu tablo `<ad>_islenmis.csv` olarak kaydedilir; aynı
+video yeniden işlenirse üzerine yazılır. Diğer seçenekler: `--max-frames N` (yalnız ilk N kare), `--temporal ortalama|kalman`
+(şerit zamansal yumuşatması), `--no-track` / `--tracker` (ByteTrack engel takibi ve TTC), `--debug`
 (köşede maske ve kayan pencereler), `--no-obstacles` (engel kolunu kapatır); hepsi için `python main.py --help`.
+
+Doğrulama ve ölçüm betikleri (`entegrasyon/` içinde):
+- `python serit_dogrulama.py --ablasyon` — `zor_video` gölge/ışık ablasyonu ve şerit doğrulama tablosu (`--temporal ortalama kalman`).
+- `python degerlendirme.py` — 3 kurulum (`kolay_video`, `zor_video`, `viraj_video`) için şerit, 6-sınıf engel ve çevrimdışı GPU/CPU FPS ölçümü.
 
 **Her karede:**
 

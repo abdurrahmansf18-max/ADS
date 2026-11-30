@@ -101,12 +101,22 @@ SOURCES = {                         # (betik, ayar) -> kaynak; listede olmayanla
     ("5.1", "device"): AUTO, ("5.4", "device"): AUTO,
     ("main", "device"): AUTO, ("main", "lane_width_range"): FROM_SETUP,
 }
-NAME_OVERRIDES = {                  # "…'yı kapat" biçimindeki bayraklar: değer açık / kapalı okunabilsin
+NAME_OVERRIDES = {                  # "…'yı kapat" biçimindeki bayraklar ve arayüzde sade okunacak adlar
     ("2.3", "momentum"): "Yetersiz pikselli pencerede son kaymayla devam",
     ("4.3", "pair_filter"): "Çift kenar filtresi (gölge sınırlarını atar)",
+    ("5.1", "track"): "Nesnelere kareler arası takip kimliği ata",
+    ("5.1", "tracker"): "Nesne takip yapılandırması",
     ("5.5", "lane_width_fallback"): "Tek şerit varken genişlikten tahmin",
+    ("5.5", "red_ttc_s"): "Kırmızı risk TTC üst sınırı (sn)",
+    ("5.5", "yellow_ttc_s"): "Sarı risk TTC üst sınırı (sn)",
+    ("5.5", "min_approach"): "TTC için en küçük yaklaşma hızı (m/s)",
+    ("5.5", "fps"): "Kareler arası süre için video FPS'i",
     ("main", "obstacles"): "Engel hattı (5.1–5.5)",
     ("main", "track_obstacles"): "Engel takibi ve TTC (5.1/5.5)",
+    ("main", "tracker"): "Nesne takip yapılandırması",
+    ("main", "temporal"): "Zamansal şerit yumuşatma",
+    ("main", "prior_search"): "Önceki polinom çevresinde arama",
+    ("main", "curv_ratio"): "Sol–sağ eğrilik tutarlılık oranı (en çok)",
     ("2.1", "white_l_range"): "Beyaz: HLS-L aralığı",            # Tek işlem'deki ayarlanabilir adlarla aynı
     ("2.1", "white_s_range"): "Beyaz: HLS-S aralığı (kanal S seçilirse)",
     ("2.1", "yellow_b_range"): "Sarı: LAB-B aralığı",
