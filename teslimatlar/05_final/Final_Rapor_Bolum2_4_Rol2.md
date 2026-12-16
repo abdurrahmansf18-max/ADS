@@ -45,45 +45,45 @@ Dosyalar: `data/uretilen_veri/dogrulama/<kurulum>_serit_etiket.json` (`frame_ind
 
 ### 4.2 Metrikler
 - **Ortalama yatay hata:** çizilen (yumuşatılmış) polinomun etiket noktalarının y'sindeki x değeri ile etiket x'i arasındaki mutlak farkın ortalaması (px; cm = px × xm). Yalnız şerit çizilen karelerde hesaplanır.
-- **Doğru tespit edilen kare:** etikette şerit görünüyor, hat bir şerit çiziyor ve ortalama yatay hata ≤ 30 px (~17 cm).
+- **Doğru tespit edilen kare:** etikette şerit görünüyor, hat bir şerit çiziyor ve ortalama yatay hata eşik içinde; proje hedefi olan sıkı **≤ 20 px (~11.4 cm)** eşiği ile **≤ 30 px (~17 cm)** tolerans eşiği birlikte raporlanır.
 - **Sapma titremesi:** ardışık karelerde yanal sapma farkının standart sapması (cm); küçük = daha kararlı.
 
 Komut (konteynerde): `python -B serit_dogrulama.py --temporal ortalama kalman` ve `python -B serit_dogrulama.py --ablasyon`.
 
 ### 4.3 Doğrulama sonuçları
 
-| Video (yumuşatma) | Doğru kare | Ort. yatay hata | Sapma titremesi (std) |
-|---|---|---|---|
-| kolay_video (ortalama) | 49/50 (%98) | 7.3 px (4.2 cm) | 0.64 cm |
-| kolay_video (kalman) | 50/50 (%100) | 7.2 px (4.1 cm) | 0.63 cm |
-| zor_video (ortalama) | 45/50 (%90) | 8.5 px (4.9 cm) | 0.60 cm |
-| zor_video (kalman) | 45/50 (%90) | 7.9 px (4.6 cm) | 0.82 cm |
-| viraj_video (ortalama) | 25/41 (%61) | 21.2 px (11.9 cm) | 0.94 cm |
-| viraj_video (kalman) | 26/41 (%63) | 17.2 px (9.6 cm) | 1.65 cm |
+| Video (yumuşatma) | Doğru kare (≤ 20 px) | Doğru kare (≤ 30 px) | Ort. yatay hata | Sapma titremesi (std) |
+|---|---|---|---|---|
+| kolay_video (ortalama) | 48/50 (%96.0) | 49/50 (%98.0) | 7.3 px (4.2 cm) | 0.64 cm |
+| kolay_video (kalman) | 49/50 (%98.0) | 50/50 (%100.0) | 7.2 px (4.1 cm) | 0.63 cm |
+| zor_video (ortalama) | 45/50 (%90.0) | 45/50 (%90.0) | 8.5 px (4.9 cm) | 0.60 cm |
+| zor_video (kalman) | 45/50 (%90.0) | 45/50 (%90.0) | 7.9 px (4.6 cm) | 0.82 cm |
+| viraj_video (ortalama) | 19/41 (%46.3) | 25/41 (%61.0) | 20.9 px (11.7 cm) | 0.94 cm |
+| viraj_video (kalman) | 22/41 (%53.7) | 26/41 (%63.4) | 16.9 px (9.5 cm) | 1.65 cm |
 
-Hedeflerle karşılaştırma: iyi ışıkta doğru kare ≥ %90 (**%98 ✓**), gölgede ≥ %75 (**%90 ✓**), ortalama yatay hata ≤ 20 px (kolay **7.3 ✓**, zor **8.5 ✓**, viraj **21.2 ✗**). Keskin virajlı ve aşırı ışıklı üçüncü videoda hedefin altında kalındı (bkz. 4.6).
+Hedeflerle karşılaştırma: iyi ışıkta doğru kare ≥ %90 (**%96.0 / %98.0 ✓**, Kalman **%98.0 / %100.0 ✓**), gölgede ≥ %75 (**%90.0 ✓**), ortalama yatay hata ≤ 20 px (kolay **7.3 ✓**, zor **8.5 ✓**, viraj ortalama **20.9 ✗**, Kalman **16.9 ✓**). Keskin virajlı ve aşırı ışıklı üçüncü videoda varsayılan ortalamada hedefin altında kalındı; Kalman filtresi ortalama yatay hatayı hedefin altına çekti (bkz. 4.6).
 
 ### 4.4 Zorunlu gölge/ışık ablasyonu (zor_video, 50 doğrulama karesi)
 Adımlar sırayla eklendi; 1–3. adımlarda zamansal kısım kapalıdır (her kare tek başına; reddedilen karede önceki kare kullanılmaz).
 
-| Adım | Doğru kare | Ort. yatay hata | Sapma titremesi (std) |
-|---|---|---|---|
-| 1) Yalnız renk eşikleme | 37/50 (%74) | 3.4 px (2.0 cm) | 1.25 cm |
-| 2) + Kenar/gradyan | 30/50 (%60) | 4.2 px (2.4 cm) | 1.67 cm |
-| 3) + CLAHE (4.2 L kanalı) | 30/50 (%60) | 4.2 px (2.4 cm) | 2.13 cm |
-| 4) + Zamansal yumuşatma (önceki polinom + son 8 kare) | 47/50 (%94) | 8.4 px (4.9 cm) | 0.80 cm |
-| 5) + Kalman (V2, ortalama yerine) | 47/50 (%94) | 8.1 px (4.7 cm) | 1.14 cm |
+| Adım | Doğru kare (≤ 20 px) | Doğru kare (≤ 30 px) | Ort. yatay hata | Sapma titremesi (std) |
+|---|---|---|---|---|
+| 1) Yalnız renk eşikleme | 37/50 (%74) | 37/50 (%74) | 3.4 px (2.0 cm) | 1.25 cm |
+| 2) + Kenar/gradyan | 30/50 (%60) | 30/50 (%60) | 4.2 px (2.4 cm) | 1.67 cm |
+| 3) + CLAHE (4.2 L kanalı) | 29/50 (%58) | 30/50 (%60) | 4.2 px (2.4 cm) | 2.13 cm |
+| 4) + Zamansal yumuşatma (önceki polinom + son 8 kare) | 46/50 (%92) | 47/50 (%94) | 8.4 px (4.9 cm) | 0.80 cm |
+| 5) + Kalman (V2, ortalama yerine) | 46/50 (%92) | 47/50 (%94) | 8.1 px (4.7 cm) | 1.14 cm |
 
 Ek kontrol (zamansal açık): yalnız renk 47/50, 7.6 px, 0.66 cm; renk + kenar (CLAHE yok, ana hattın varsayılanı) 45/50, 8.5 px, 0.60 cm.
 
 **Yorum:**
-- **En büyük katkı zamansal adımdan gelir** (%60 → %94). Gölgeli videoda tek kare çoğu zaman tek başına yetersizdir; önceki polinom çevresinde arama ve geçmiş, reddedilen karelerde şeridi korur.
+- **En büyük katkı zamansal adımdan gelir** (%58–60 → %92–94). Gölgeli videoda tek kare çoğu zaman tek başına yetersizdir; önceki polinom çevresinde arama ve geçmiş, reddedilen karelerde şeridi korur.
 - **Kenar/gradyan bu videoda doğru kare oranını düşürdü** (%74 → %60). Sobel-x, asfalttaki çatlak ve derzleri ve gölge kenarlarını da şerit pikseli sayıyor; uydurulan polinom bozulup genişlik ya da eğrilik kontrolünde reddediliyor. Zamansal sistemde de yalnız renk biraz daha iyi (47 / 45 kare), ancak kenar dalı titremeyi azaltıyor (0.66 → 0.60 cm).
 - **CLAHE doğru kare sayısını değiştirmedi**, tek kare titremesini artırdı (1.67 → 2.13 cm). Sabit beyaz eşiği (L ≥ 200) CLAHE sonrası parlayan gölge içi dokuyu da beyaz sayıyor; CLAHE ile birlikte eşiğin yeniden ayarlanması gerekir.
 - Hata sütunu yalnız çizilen karelerde hesaplandığı için 1–3. adımlarda düşüktür: bu adımlar zor kareleri hiç çizmez, yalnız kolay kareler hataya girer.
 
 ### 4.5 Kalman öncesi / sonrası
-Kalman, 8 karelik ortalamaya göre şeridi **daha doğru** izler (hata: kolay 7.3 → 7.2 px, zor 8.5 → 7.9 px, viraj 21.2 → 17.2 px; viraj doğru kare 25 → 26), çünkü ortalama şerit kayarken geride kalır. Bedeli, zor ve viraj videolarında **daha fazla sapma titremesidir** (zor 0.60 → 0.82 cm, viraj 0.94 → 1.65 cm); kolay videoda titreme aynıdır (0.64 → 0.63 cm).
+Kalman, 8 karelik ortalamaya göre şeridi **daha doğru** izler (hata: kolay 7.3 → 7.2 px, zor 8.5 → 7.9 px, viraj 20.9 → 16.9 px; viraj doğru kare ≤ 20 px: 19 → 22, ≤ 30 px: 25 → 26), çünkü ortalama şerit kayarken geride kalır. Bedeli, zor ve viraj videolarında **daha fazla sapma titremesidir** (zor 0.60 → 0.82 cm, viraj 0.94 → 1.65 cm); kolay videoda titreme aynıdır (0.64 → 0.63 cm).
 
 Parametre seçimi doğrulama setinde denenerek yapıldı (R = 12–40 px, q = 0.05–1): q küçüldükçe titreme azalır ama hata artar (ör. R = 40, q = 0.05: kolay 0.46 cm / 12.7 px). Reddedilen karede hızın korunması zor videoda titremeyi 1.00 cm'ye çıkarıyordu; hızın sıfırlanması bunu 0.82 cm'ye indirdi. Bu ödünleşim nedeniyle varsayılan **ortalama** bırakıldı; Kalman `--temporal kalman` ile seçilebilir.
 
